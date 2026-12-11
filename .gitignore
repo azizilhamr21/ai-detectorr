@@ -1,0 +1,37 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Frontend
+node_modules/
+dist/
+
+# Dataset
+datasets/raw/
+datasets/processed/
+
+# Machine Learning
+models/
+*.pt
+*.pth
+*.onnx
+*.safetensors
+
+# Storage
+storage/uploads/
+storage/results/
+
+# Cache
+.cache/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Logs
+*.log
