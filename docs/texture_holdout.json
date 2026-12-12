@@ -1,0 +1,17 @@
+{
+  "sd15": {
+    "detected": 90,
+    "total": 93,
+    "sha256": "36566e21bf9781ca1ace1a09ffd5941b0b705a39c4e81156f069d78d16bc75b7"
+  },
+  "sdxl": {
+    "detected": 90,
+    "total": 100,
+    "sha256": "b425e103c04bd121e155966462922edea6f91dcc8165459b98d98b67658460a9"
+  },
+  "kandinsky22": {
+    "detected": 91,
+    "total": 100,
+    "sha256": "8ec071065a72e5af735bee638da8ab17d8326b858f7cc04a62703c682bdeb02e"
+  }
+}

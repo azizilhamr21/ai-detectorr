@@ -14,7 +14,7 @@ Audit awal atas main ff3564e, bersih dan sama dengan origin/main. README kosong,
 
 Skor softmax belum dikalibrasi. Belum ada bukti generalisasi lintas generator atau video. Status model not_loaded normal sebelum prediksi pertama. /api/info melaporkan missing, unchecked atau loaded. Validasi isi terjadi saat pemuatan. Fallback CUDA saat pemindahan model tidak mencakup semua kegagalan inferensi.
 
-Validasi dan prediksi mengirim berkas dua kali. Inferensi memakai satu kunci. Batas unggahan per permintaan belum membatasi total memori saat banyak permintaan. SQLite belum memiliki retensi, autentikasi atau isolasi pengguna. Jangan publikasikan. TestClient memberi peringatan deprekasi httpx. Belum dilakukan audit kerentanan paket. Lihat hasil fase 8 di bawah.
+Validasi dan prediksi mengirim berkas dua kali. Inferensi memakai satu kunci. Batas dua POST aktif mengurangi tekanan memori, namun belum ada kuota RAM keras. Jangan publikasikan. TestClient memberi peringatan deprekasi httpx. Belum dilakukan audit kerentanan paket. Lihat hasil fase 8 di bawah.
 
 ## Fase 8 — Evaluasi selesai
 
@@ -27,3 +27,21 @@ Dua kali pengujian CUDA menghasilkan JSON identik. EfficientNet-B0 mendeteksi 10
 ## Fase 8.6 — Pilihan A dan audit
 
 [Audit dan hasil](docs/phase86.md). Dua eksperimen CUDA menghasilkan laporan identik dan parameter kandidat cocok. EfficientNet-B0 benar pada 190/237 gambar berpasangan, namun 20/96 foto salah ditandai AI. Kandidat khusus riset nonkomersial tetap terpisah. CNN aktif tidak berubah. 65 tes lulus. Sebelum rilis perlu menekan positif palsu, memperluas uji independen, dan menyelesaikan kontrol akses serta kinerja fase 9.
+
+## Fase 9 - Kontrol lokal dan pengukuran awal
+
+Peluncur backend/serve.py mengikat 127.0.0.1 dengan HTTP Basic dan kata sandi sementara per akun. Nama akun tetap menentukan pemilik riwayat. Tabel lama tanpa pemilik tidak diubah. Tabel baru dibatasi 100 hasil per akun dan mendukung penghapusan per akun. Kuota per menit dan batas dua POST aktif berlaku untuk satu proses.
+
+71 tes lulus termasuk isolasi baca dan hapus, retensi, aset, asal permintaan, unggahan serentak dan pemulihan. pip check dan node --check lulus. Benchmark CUDA dua klien setelah pemanasan menyimpan 20/20 prediksi dalam SQLite sementara. p95 99,72 ms dan puncak RAM proses 704 MiB memenuhi target lokal 500 ms dan 2 GiB untuk gambar latih CIFAKE kecil. Belum diuji melalui browser, jaringan, gambar maksimum atau beban lama. Belum siap publik. Model dan kalibrasi tidak berubah.
+
+## Fase 9.5 - Migrasi frontend selesai lokal
+
+React 19, Vite 7, TypeScript, Tailwind CSS 4 dan Lucide menggunakan palet Midnight Navy. Jalankan Uvicorn lewat factory serve:local dan npm run dev dalam terminal terpisah sesuai README. Vite di 127.0.0.1:5173 meneruskan /api/ ke backend 8001. Antarmuka pengembangan dapat dimuat tanpa login, sedangkan data API memerlukan autentikasi. FastAPI melayani tiga aset hasil build dari frontend/dist di /app/ setelah restart. Kontrak prediksi dan checkpoint tetap.
+
+72 tes Python dan pip check lulus. Pemeriksaan tipe tsc dan build Vite lulus. npm audit melaporkan nol kerentanan saat pemeriksaan. Chrome headless 1280 px lewat Vite dan 375 px lewat build FastAPI lulus dengan HTTP Basic, penolakan berkas rusak, pratinjau, prediksi asli, dua skor, baca dan hapus riwayat di SQLite sementara. Sampel latih dipakai untuk pengujian fungsi saja. Belum menguji perangkat fisik atau browser lain.
+
+## Fase 9.6 - Pembanding tekstur opsional
+
+[Evaluasi](docs/phase96.md) mencatat 225/237 benar pada data berpasangan dibanding 147/237 untuk CNN. Recall tambahan AI saja 271/293. Pada 47 sampel eksternal, kandidat benar 22/47 dengan 14/23 referensi salah ditandai AI. Target eksternal gagal. CNN tetap bawaan dan skor mentahnya tetap ditampilkan. Pembanding tersedia khusus riset nonkomersial melalui pilihan eksplisit. Tidak ada data pribadi pengguna yang diuji.
+
+76 tes Python, pip check, pemeriksaan tipe TypeScript, build dan uji Chrome 1280 px (CNN) serta 375 px (perbandingan dan riwayat) lulus dengan SQLite sementara. Belum ada uji baru berimbang untuk generator modern.

@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
-from fastapi.testclient import TestClient
+from local_client import local_client
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 from app import main
@@ -45,7 +45,7 @@ class PairedTests(unittest.TestCase):
 
 class ReadinessTests(unittest.TestCase):
     def test_info_does_not_load_unchecked_weights(self):
-        with tempfile.TemporaryDirectory() as tmp, TestClient(main.app) as client:
+        with tempfile.TemporaryDirectory() as tmp, local_client(self, main.app) as client:
             detector = Detector(Path(tmp) / "unused.pt")
             with patch.object(main, "detector", detector):
                 info = client.get("/api/info").json()

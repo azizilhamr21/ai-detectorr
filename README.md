@@ -1,30 +1,52 @@
 ﻿# AI Detector
 
-Aplikasi lokal satu pengguna untuk membandingkan gambar dengan pola kelas CIFAKE. Jalankan dari PowerShell dengan lingkungan Python 3.12 yang tersedia di komputer pengembangan.
+Aplikasi lokal dengan akun terpisah untuk membandingkan gambar dengan pola kelas CIFAKE. Jalankan dari PowerShell dengan lingkungan Python 3.12 yang tersedia di komputer pengembangan.
 
 ```powershell
 Set-Location D:\ai-detector
 New-Item -ItemType Directory -Force .cache | Out-Null
 $env:TEMP = $env:TMP = "$PWD\.cache"
 $env:MPLCONFIGDIR = "$PWD\.cache\mpl"
-.\backend\venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8001
+.\backend\venv\Scripts\python.exe -m uvicorn serve:local --factory --app-dir backend --host 127.0.0.1 --port 8001 --no-proxy-headers --no-access-log
 ```
 
-Buka [aplikasi](http://127.0.0.1:8001/app/), pilih atau seret satu JPEG, PNG atau WebP statis. Pemilihan langsung mengirim gambar ke /api/upload untuk validasi lokal. Klik **Analisis gambar** untuk mengirim ulang ke /api/predict. Batas 10 MiB, 20 juta piksel dan 8192 piksel per sisi. Riwayat menampilkan maksimal 100 hasil terbaru. SQLite menyimpan metadata dan prediksi tanpa nama berkas atau gambar asli. Unggahan dapat memakai disk sementara.
+Perintah di atas menjalankan backend dengan akun `aziz`. Untuk beberapa akun, gunakan alternatif `.\backend\venv\Scripts\python.exe backend\serve.py aziz` di terminal privat. Ganti `aziz` dengan nama akun tetap atau berikan beberapa nama dipisahkan spasi. Terminal menampilkan kata sandi acak baru untuk tiap akun setiap server dimulai. Gunakan nama dan kata sandi tersebut dalam dialog browser atau HTTP Basic untuk semua endpoint. Menjalankan Uvicorn langsung tanpa akun menghasilkan 503. Jangan gunakan ulang nama akun untuk orang lain karena nama menentukan akses ke riwayat lama akun itu. Gunakan profil browser terpisah dan tutup seluruh sesi privat setelah selesai.
+
+## Frontend React dalam terminal kedua
+
+Gunakan Node.js 24 dan npm. Dari PowerShell terpisah, jalankan langkah berikut. Instalasi dengan npm ci cukup saat penyiapan atau setelah dependensi berubah.
+
+```powershell
+Set-Location D:\ai-detector
+$env:TEMP = $env:TMP = "$PWD\.cache"
+$env:npm_config_cache = "$PWD\.cache\npm"
+Set-Location frontend
+npm.cmd ci
+npm.cmd run dev
+```
+
+Buka [Vite lokal](http://127.0.0.1:5173/). Vite menyajikan antarmuka pengembangan dan meneruskan /api/ ke port 8001 dengan Host asli. Autentikasi browser diminta saat memuat riwayat pertama kali. Jangan menyimpan kata sandi di kode atau variabel VITE_. Jika dialog ditutup, klik Muat ulang pada riwayat. Hentikan setiap proses dengan Ctrl+C. Opsi --reload pada Uvicorn mengganti kata sandi setiap proses dimuat ulang.
+
+Untuk memakai satu server, jalankan `npm.cmd run build` di frontend, lalu buka [build lokal FastAPI](http://127.0.0.1:8001/app/). Mulai ulang backend versi fase 9 dahulu agar membaca frontend/dist. Hanya index.html, app.js dan app.css dari build yang diizinkan. Ulangi build setelah perubahan UI.
+
+Di halaman analisis, pilih atau seret satu JPEG, PNG atau WebP statis. Pemilihan langsung mengirim gambar ke /api/upload untuk validasi lokal. Klik **Analisis gambar** untuk mengirim ulang ke /api/predict. Batas 10 MiB, 20 juta piksel dan 8192 piksel per sisi. Riwayat menampilkan maksimal 100 hasil terbaru. SQLite menyimpan metadata dan prediksi tanpa nama berkas atau gambar asli. Unggahan dapat memakai disk sementara.
 
 [Dokumentasi API](http://127.0.0.1:8001/docs) dan [status](http://127.0.0.1:8001/api/health) tersedia di server yang sama. Model dimuat saat prediksi pertama. Untuk CPU tetapkan `$env:AI_DETECTOR_DEVICE = "cpu"` sebelum menjalankan server. Hentikan dengan Ctrl+C.
 
-Git tidak menyertakan venv, dataset atau model. Pada mesin lain siapkan lingkungan sesuai backend/requirements.txt (termasuk build PyTorch cu124) dan checkpoint tepercaya models/cifake_cnn_v1/best.pt. Tanpa checkpoint prediksi mengembalikan 503. Lihat docs/phase3.md sampai docs/phase6.md untuk pipeline. Tidak ada instalasi npm atau build frontend.
+Git tidak menyertakan venv, dataset atau model. Pada mesin lain siapkan lingkungan sesuai backend/requirements.txt (termasuk build PyTorch cu124) dan checkpoint tepercaya models/cifake_cnn_v1/best.pt. Tanpa checkpoint prediksi mengembalikan 503. Lihat docs/phase3.md sampai docs/phase6.md untuk pipeline.
 
 ## Pengujian dari root
 
-Gunakan pengaturan direktori sementara di atas.
+Gunakan pengaturan direktori sementara dan cache npm di atas. Instal dependensi frontend terlebih dahulu. Build menjalankan pemeriksaan tipe TypeScript sebelum pengujian aset.
 
 ```powershell
+npm.cmd --prefix frontend run build
 .\backend\venv\Scripts\python.exe -m unittest discover -s tests -v
 .\backend\venv\Scripts\python.exe -m pip check
-node --check frontend/app.js
+npm.cmd --prefix frontend run test:browser
 ```
+
+Tes browser Windows membutuhkan Chrome, port 5174 kosong, checkpoint lokal terverifikasi, dan sampel train/REAL CIFAKE. Tes memakai profil browser dan SQLite sementara serta server API pada port acak.
 
 Jangan buka server ke publik. Skor belum dikalibrasi. Video belum didukung. Lihat [status](PROJECT_STATUS.md) dan [roadmap](ROADMAP.md).
 
@@ -35,3 +57,19 @@ Baca [laporan fase 8](docs/phase8.md) untuk perintah reproduksi dan hasil lintas
 [Percobaan transfer learning fase 8.5](docs/phase85.md) membandingkan CNN aplikasi dengan EfficientNet-B0 dan ConvNeXt-Tiny. CNN tetap aktif.
 
 [Audit fase 1–8.5 dan eksperimen berpasangan](docs/phase86.md) mencakup reproduksi kandidat khusus riset nonkomersial. Jalankan scripts/audit_local.py dengan venv proyek untuk memeriksa artefak lokal dan prediksi pada SQLite sementara. GET /api/info menyertakan model_status (missing, unchecked, loaded).
+
+## Fase 9 lokal
+
+Gunakan satu proses di 127.0.0.1 tanpa proxy. Jangan teruskan port. HTTP Basic tanpa TLS hanya untuk loopback di mesin tepercaya. Siapa pun yang menguasai terminal atau berkas SQLite bisa mengakses data. Semua rute memeriksa Host dan menolak Origin asing serta permintaan browser lintas situs yang ditandai Fetch Metadata.
+
+Setiap akun memiliki kuota 30 POST dan 120 permintaan lainnya dalam jendela bergulir 60 detik. Validasi dan prediksi masing-masing memakai satu POST. Maksimal dua POST aktif untuk seluruh proses. Setelah 20 kegagalan autentikasi per menit secara global, permintaan tanpa kredensial valid juga mendapat 429. Ikuti Retry-After. Penghitung direset saat proses berhenti.
+
+Tabel account_history menyimpan 100 hasil terbaru per akun. Tombol Hapus riwayat saya memanggil DELETE /api/history untuk akun aktif. Tabel history lama tanpa pemilik tetap utuh dan tidak ditampilkan. Penghapusan logis tidak menjamin penghapusan fisik dari disk.
+
+Untuk mengulang pengukuran Windows dengan checkpoint terverifikasi dan data latih lokal, gunakan pengaturan cache di atas lalu jalankan `.\backend\venv\Scripts\python.exe -m scripts.bench_local`. Dua klien TestClient masing-masing mengirim 10 prediksi setelah pemanasan ke SQLite sementara. Target awal p95 di bawah 500 ms dan PeakWorkingSet64 di bawah 2 GiB. Pengukuran tidak mencakup jaringan, VRAM, unggahan maksimum atau beban berkepanjangan.
+
+## Fase 9.6 - Perbandingan opsional
+
+Untuk riset pribadi nonkomersial, centang **Bandingkan dengan model tekstur 224 px** sebelum analisis. Mulai ulang backend jika masih memakai versi lama dan ulangi build bila memakai /app/. POST /api/predict?compare_texture=true menambahkan detection.research berisi model dan label pada hasil serta riwayat. Skor tetap milik CNN. Tanpa opsi ini respons lama tetap sama. Model pembanding salah menandai 14 dari 23 referensi eksternal sebagai AI. Jangan gunakan sebagai bukti. Lihat [evaluasi dan batas penggunaan](docs/phase96.md).
+
+Perbandingan dan tes browser 375 px memerlukan models/phase96_research/texture.npz serta .cache/torch/hub/checkpoints/efficientnet_b0_rwightman-7f5810bc.pth dengan hash tepercaya. Bila berkas tidak tersedia, nonaktifkan perbandingan. Mode biasa hanya membutuhkan checkpoint CNN.

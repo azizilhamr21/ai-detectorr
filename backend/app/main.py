@@ -1,5 +1,8 @@
 """AI Detector Phase 2: local REST API and bounded image uploads."""
+from contextlib import closing, contextmanager
+from .access import Access, LocalAccess
 from .detector import detector
+from .research import texture
 import logging
 import sqlite3
 import json
@@ -76,9 +79,11 @@ class UploadBodyLimitMiddleware:
 
 
 app = FastAPI(title="AI Detector API", description="AI-generated image and video detection system", version="0.1.0")
+app.state.access = Access({})
 app.add_middleware(UploadBodyLimitMiddleware)
+app.add_middleware(LocalAccess)
 
-WEB_ROOT = Path(__file__).resolve().parents[2] / "frontend"
+WEB_ROOT = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 WEB_HEADERS = {
     "Content-Security-Policy": "default-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff",
@@ -91,6 +96,8 @@ WEB_HEADERS = {
 def web_ui(asset: str = "index.html"):
     if asset not in {"index.html", "app.css", "app.js"}:
         return error_response(404, "not_found", "Resource not found.")
+    if not (WEB_ROOT / asset).is_file():
+        return error_response(503, "frontend_missing", "Jalankan npm run build di frontend.")
     return FileResponse(WEB_ROOT / asset, headers=WEB_HEADERS)
 
 
@@ -147,14 +154,18 @@ def upload_image(file: UploadFile = File(...)):
 
 HISTORY_DB = Path(__file__).resolve().parents[2] / 'storage/results/history.sqlite3'
 
+@contextmanager
 def history_connection():
     HISTORY_DB.parent.mkdir(parents=True, exist_ok=True)
-    db = sqlite3.connect(HISTORY_DB, timeout=5)
-    db.execute('CREATE TABLE IF NOT EXISTS history (id TEXT PRIMARY KEY, created TEXT NOT NULL, result TEXT NOT NULL)')
-    return db
+    with closing(sqlite3.connect(HISTORY_DB, timeout=5)) as db, db:
+        db.execute('''CREATE TABLE IF NOT EXISTS account_history (
+            id TEXT PRIMARY KEY, owner TEXT NOT NULL, created TEXT NOT NULL, result TEXT NOT NULL)''')
+        db.execute('CREATE INDEX IF NOT EXISTS recent ON account_history(owner, created DESC, id DESC)')
+        yield db
+
 
 @app.post('/api/predict')
-def predict_image(file: UploadFile = File(...)):
+def predict_image(request: Request, file: UploadFile = File(...), compare_texture: bool = False):
     try:
         data = file.file.read(MAX_FILE_BYTES + 1)
         metadata = validate_image(data, file.content_type)
@@ -167,22 +178,42 @@ def predict_image(file: UploadFile = File(...)):
     except Exception:
         logging.exception('Inference failed')
         return error_response(503, 'inference_unavailable', 'Model unavailable or inference failed.')
+    if compare_texture:
+        try:
+            result = {**result, "research": texture.predict(data)}
+        except Exception:
+            logging.exception("Texture comparison failed")
+            return error_response(503, "research_unavailable", "Research model unavailable.")
     entry = {'id':str(uuid.uuid4()), 'created_at':datetime.now(timezone.utc).isoformat(), 'image':metadata, 'detection':result}
     try:
-        from contextlib import closing
-        with closing(history_connection()) as db, db:
-            db.execute('INSERT INTO history VALUES (?,?,?)', (entry['id'],entry['created_at'],json.dumps(entry,allow_nan=False)))
+        owner = request.state.owner
+        with history_connection() as db:
+            db.execute('INSERT INTO account_history VALUES (?,?,?,?)',
+                       (entry['id'], owner, entry['created_at'], json.dumps(entry, allow_nan=False)))
+            db.execute('''DELETE FROM account_history WHERE id IN (
+                SELECT id FROM account_history WHERE owner=? ORDER BY created DESC, id DESC
+                LIMIT -1 OFFSET 100)''', (owner,))
     except (OSError, sqlite3.Error):
         logging.exception('History storage failed')
         return error_response(503, 'storage_unavailable', 'Result storage unavailable.')
     return {'status':'completed', **entry, 'stored':True, 'image_stored':False}
 
 @app.get('/api/history')
-def history():
-    from contextlib import closing
+def history(request: Request):
     try:
-        with closing(history_connection()) as db:
-            rows = db.execute('SELECT result FROM history ORDER BY created DESC LIMIT 100').fetchall()
+        with history_connection() as db:
+            rows = db.execute('''SELECT result FROM account_history WHERE owner=?
+                               ORDER BY created DESC, id DESC LIMIT 100''', (request.state.owner,)).fetchall()
         return {'items':[json.loads(r[0]) for r in rows]}
+    except (OSError, sqlite3.Error):
+        return error_response(503, 'storage_unavailable', 'Result storage unavailable.')
+
+
+@app.delete('/api/history')
+def clear_history(request: Request):
+    try:
+        with history_connection() as db:
+            count = db.execute('DELETE FROM account_history WHERE owner=?', (request.state.owner,)).rowcount
+        return {'deleted': count}
     except (OSError, sqlite3.Error):
         return error_response(503, 'storage_unavailable', 'Result storage unavailable.')

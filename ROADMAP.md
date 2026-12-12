@@ -1,6 +1,6 @@
 ﻿# Roadmap AI Detector
 
-Prioritas tinggi mendahului perluasan penggunaan. Tahap setelah 8.6 adalah usulan.
+Prioritas tinggi mendahului perluasan penggunaan. Tahap setelah 9.6 adalah usulan.
 
 | Fase | Tahap | Status | Tersedia | Sisa pekerjaan | Prioritas | Kriteria keberhasilan |
 |---|---|---|---|---|---|---|
@@ -14,7 +14,9 @@ Prioritas tinggi mendahului perluasan penggunaan. Tahap setelah 8.6 adalah usula
 |8|Validitas skor|Evaluasi selesai, kalibrasi tidak diterapkan|ECE, Brier, NLL dan uji 3 generator|Perluas uji eksternal sebelum klaim umum|Tinggi|Bandingkan sebelum dan sesudah pada data independen tanpa menyetel di data uji|
 |8.5|Transfer learning|Eksperimen ringan selesai|Dua kandidat 224 px dan uji 24 gambar baru|Perluas data latih lintas generator sebelum mengganti CNN|Tinggi|Bandingkan deteksi AI, positif palsu dan kalibrasi pada sampel yang sama|
 |8.6|Data berpasangan dan audit|Eksperimen selesai, kandidat ditahan|EfficientNet dengan SD 1.5 dan SDXL, uji Kandinsky|Perbaiki positif palsu dan regresi CIFAKE|Tinggi|Batas riset 10% positif palsu dan recall 80% tiap generator belum terpenuhi|
-|9|Keamanan dan kinerja|Sebagian|Batas unggahan per permintaan|Autentikasi, isolasi riwayat, retensi, batas laju dan konkurensi|Tinggi|Uji akses silang, beban, RAM dan latensi p95 sesuai anggaran yang ditetapkan|
+|9|Keamanan dan kinerja|Selesai untuk lokal|HTTP Basic, isolasi, retensi 100 hasil, hapus, kuota dan konkurensi|Uji ukuran maksimum, beban lama dan browser sebelum perluasan|Tinggi|Akses silang ditolak, p95 < 500 ms dan RAM < 2 GiB pada dua klien CIFAKE|
+|9.5|Migrasi frontend Midnight Navy|Selesai lokal|React, Vite, TypeScript, Tailwind, Lucide, proxy dan build FastAPI|QA lintas browser dan perangkat fisik|Tinggi|Chrome 1280 dan 375 px lulus dengan API nyata dan SQLite sementara|
+|9.6|Generalisasi gambar|Riset selesai, target eksternal gagal|Pembanding tekstur opsional, uji kompresi, resize dan ID baru|Tambah foto dan AI modern independen, cek regresi CIFAKE sebelum promosi|Tinggi|Akurasi dan recall AI eksternal minimal 85%, positif palsu maksimal 10%|
 |10|Video|Terbuka|Belum ada|Validasi kontainer, batas durasi, ekstraksi frame terisolasi, model temporal dan agregasi|Sedang|Uji video rusak, pembersihan sementara dan metrik per video pada data berlabel|
 |11|Penjelasan model|Opsional|Skor per kelas|Uji Grad-CAM pada resolusi rendah|Rendah|Tampilkan hanya jika stabil dan lolos uji pengacakan bobot|
 |12|QA dan rilis|Terbuka|Tes lokal|Uji browser, regresi, dependensi, HTTPS, pemantauan dan pemulihan|Tinggi sebelum publikasi|Lulus di staging, uji rollback dan tinjauan keamanan selesai|

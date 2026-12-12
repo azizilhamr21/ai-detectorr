@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright-core'
+import { createServer } from 'vite'
+
+const { TEST_PASSWORD, TEST_IMAGE, TEST_API } = process.env
+assert(TEST_PASSWORD && TEST_IMAGE && TEST_API)
+const vite = await createServer({
+  server: { port: 5174, proxy: { '/api/': { target: TEST_API } } },
+})
+let browser
+try {
+  await vite.listen()
+  browser = await chromium.launch({ channel: 'chrome', headless: true })
+  for (const [url, width] of [[vite.resolvedUrls.local[0], 1280], [TEST_API + '/app/', 375]]) {
+    const page = await browser.newPage({
+      httpCredentials: { username: 'browser', password: TEST_PASSWORD },
+      viewport: { width, height: 850 },
+    })
+    page.setDefaultTimeout(15000)
+    const errors = []
+    page.on('pageerror', error => errors.push(error.message))
+    await page.goto(url)
+    await page.getByText('Belum ada gambar yang dianalisis.').waitFor()
+    const input = page.locator('input[type=file]')
+    await input.setInputFiles({name: 'invalid.png', mimeType: 'image/png', buffer: Buffer.from('bad')})
+    await page.getByRole('alert').waitFor()
+    await input.setInputFiles(width === 375 ? process.env.TEST_AI : TEST_IMAGE)
+    await page.getByAltText('Pratinjau gambar').waitFor()
+    if (width === 375) await page.getByRole('checkbox').check()
+    await page.getByRole('button', { name: 'Analisis gambar' }).click()
+    await page.locator('progress').first().waitFor({timeout: 40000})
+    assert.equal(await page.locator('progress').count(), 2)
+    await page.locator('#history time').waitFor()
+    if (width === 375) {
+      await page.getByText(/^Tekstur 224 px/).waitFor()
+      await page.getByText('Metadata menyatakan gambar dibuat AI').waitFor()
+      await page.locator('#history').getByText(/^C2PA/).waitFor()
+      await page.locator('#history').getByText(/^Tekstur/).waitFor()
+    } else {
+      assert.equal(await page.locator('#history').getByText(/^Tekstur/).count(), 0)
+    }
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    page.once('dialog', dialog => dialog.accept())
+    await page.getByText('Hapus riwayat saya').click()
+    await page.getByText('Belum ada gambar yang dianalisis.').waitFor()
+    assert.deepEqual(errors, [])
+    console.log('Lulus Chrome', width, 'px')
+    await page.close()
+  }
+} finally {
+  await browser?.close()
+  await vite.close()
+}

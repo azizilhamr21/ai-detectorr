@@ -1,49 +1,13 @@
 ﻿<!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Analisis gambar · AI Detector</title>
-<link rel="stylesheet" href="/app/app.css">
-<script defer src="/app/app.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070f20">
+  <title>AI Detector · Analisis gambar</title>
 </head>
 <body>
-<header><strong><span class="logo">◈</span> AI Detector</strong><a href="#history">Riwayat ↓</a></header>
-<main>
-<small>DETEKSI GAMBAR</small>
-<h1>Periksa asal gambar</h1>
-<p>Bandingkan pola gambar dengan contoh foto asli dan gambar buatan AI di CIFAKE.</p>
-<div class="grid">
-<section>
-<label id="drop">
-<input id="file" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Pilih gambar">
-<img id="preview" alt="Pratinjau gambar" hidden>
-<svg id="icon" width="60" height="60" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-<rect x="5" y="6" width="38" height="36" rx="8"/><circle cx="17" cy="18" r="4"/>
-<path d="M6 34l10-9 7 6 10-12 10 12"/></svg>
-<b id="name">Pilih atau seret gambar ke sini</b>
-<span>JPEG, PNG atau WebP statis · Maks. 10 MiB</span>
-</label>
-<button id="analyze" disabled>Analisis gambar →</button>
-<div role="status" id="message"></div>
-</section>
-<section>
-<small>HASIL ANALISIS</small>
-<h2 id="label">Menunggu gambar</h2>
-<div id="scores" hidden>
-<label>Buatan AI <output id="aiValue"></output><progress id="ai" max="1"></progress></label>
-<label>Foto asli <output id="realValue"></output><progress id="real" max="1"></progress></label>
-<p id="details"></p>
-</div>
-<p>Model CIFAKE membaca gambar pada resolusi 32 × 32 piksel. Skor mentah ini bukan peluang keaslian. Dalam uji kecil di luar CIFAKE, model hanya mengenali 2 dari 12 gambar AI. Jangan gunakan hasil ini sebagai bukti asal gambar.</p>
-<p>Riwayat lokal menyimpan hasil dan metadata tanpa gambar atau nama berkas.</p>
-</section>
-</div>
-<section id="history">
-<button id="refresh">Muat ulang</button>
-<h2>Riwayat analisis</h2>
-<div id="items" aria-live="polite"></div>
-</section>
-</main>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

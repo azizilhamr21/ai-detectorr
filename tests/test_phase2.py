@@ -5,7 +5,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from fastapi.testclient import TestClient
+from local_client import local_client
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
@@ -21,7 +21,7 @@ def sample(fmt="PNG", size=(32, 24)):
 
 class Phase2Tests(unittest.TestCase):
     def setUp(self):
-        self.client = TestClient(app)
+        self.client = local_client(self, app)
         self.addCleanup(self.client.close)
 
     def upload(self, data, name="test.png", mime="image/png"):
