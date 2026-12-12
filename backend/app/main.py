@@ -9,7 +9,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, File, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .image_validation import (
@@ -77,6 +77,21 @@ class UploadBodyLimitMiddleware:
 
 app = FastAPI(title="AI Detector API", description="AI-generated image and video detection system", version="0.1.0")
 app.add_middleware(UploadBodyLimitMiddleware)
+
+WEB_ROOT = Path(__file__).resolve().parents[2] / "frontend"
+WEB_HEADERS = {
+    "Content-Security-Policy": "default-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+    "X-Content-Type-Options": "nosniff",
+    "Cache-Control": "no-store",
+}
+
+
+@app.get("/app/", include_in_schema=False)
+@app.get("/app/{asset}", include_in_schema=False)
+def web_ui(asset: str = "index.html"):
+    if asset not in {"index.html", "app.css", "app.js"}:
+        return error_response(404, "not_found", "Resource not found.")
+    return FileResponse(WEB_ROOT / asset, headers=WEB_HEADERS)
 
 
 @app.exception_handler(RequestValidationError)

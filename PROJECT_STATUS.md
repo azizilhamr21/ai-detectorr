@@ -1,0 +1,17 @@
+﻿# Status 12 Desember 2026
+
+Audit awal atas main ff3564e, bersih dan sama dengan origin/main. README kosong, docs fase 2–6 tersedia. Belum ada roadmap, AGENTS.md atau implementasi frontend. Midnight Navy diterapkan pertama kali pada fase 7 di branch development.
+
+## Bukti lokal
+
+- Hitung berkas mentah 120.000. Manifest 118.664, ditolak 1.336 karena piksel duplikat menurut laporan. Latih 78.962, validasi 19.740, uji 19.962. Piksel seluruh data tidak dihitung ulang.
+- CNN RGB 32 × 32, epoch terbaik 4. SHA-256 best.pt dan test.csv cocok dengan evaluation_report.json. Laporan CIFAKE mencatat akurasi 93,73%, F1 kelas AI 93,56%, 377 foto asli salah ditandai AI dan 875 gambar AI terlewat. Evaluasi penuh tidak diulang.
+- Fase 7 menyajikan tiga aset tetap di /app/ melalui FastAPI. API lama tetap tersedia. Pratinjau setelah validasi, dua skor, perangkat, status galat dan riwayat memakai server lokal.
+- 51 tes unittest lulus termasuk integrasi, penolakan header MP4 dan pembatasan aset. pip check dan node --check lulus. Belum ada lint atau build frontend. Uji satu sampel CIFAKE melalui TestClient menghasilkan HTTP 200 untuk validasi dan prediksi CUDA serta entri SQLite sementara yang cocok.
+- Chrome headless berhasil memilih berkas, menampilkan hasil dan riwayat menggunakan model asli dengan iframe 375 px, lebar konten dan area tampilan sama-sama 360 px. Hanya proses uji mengizinkan iframe sesama origin. Aplikasi memblokir iframe. Belum ada tes lintas browser atau evaluasi aksesibilitas lengkap.
+
+## Batas dan utang teknis
+
+Skor softmax belum dikalibrasi. Belum ada bukti generalisasi lintas generator atau video. Status model not_loaded normal sebelum prediksi pertama. /api/info mengumumkan kemampuan deteksi tanpa memastikan checkpoint dapat dimuat. Fallback CUDA saat pemindahan model tidak mencakup semua kegagalan inferensi.
+
+Validasi dan prediksi mengirim berkas dua kali. Inferensi memakai satu kunci. Batas unggahan per permintaan belum membatasi total memori saat banyak permintaan. SQLite belum memiliki retensi, autentikasi atau isolasi pengguna. Jangan publikasikan. TestClient memberi peringatan deprekasi httpx. Belum dilakukan audit kerentanan paket. Lanjutkan fase 8 sesuai ROADMAP.md.
