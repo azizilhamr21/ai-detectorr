@@ -45,3 +45,13 @@ React 19, Vite 7, TypeScript, Tailwind CSS 4 dan Lucide menggunakan palet Midnig
 [Evaluasi](docs/phase96.md) mencatat 225/237 benar pada data berpasangan dibanding 147/237 untuk CNN. Recall tambahan AI saja 271/293. Pada 47 sampel eksternal, kandidat benar 22/47 dengan 14/23 referensi salah ditandai AI. Target eksternal gagal. CNN tetap bawaan dan skor mentahnya tetap ditampilkan. Pembanding tersedia khusus riset nonkomersial melalui pilihan eksplisit. Tidak ada data pribadi pengguna yang diuji.
 
 76 tes Python, pip check, pemeriksaan tipe TypeScript, build dan uji Chrome 1280 px (CNN) serta 375 px (perbandingan dan riwayat) lulus dengan SQLite sementara. Belum ada uji baru berimbang untuk generator modern.
+
+## Fase 9.7 - Petunjuk asal gambar
+
+[Pengujian terpisah](docs/phase97.md) menemukan deklarasi penggunaan AI dalam 8/8 PNG Nano Banana baru dan pola bintang pada 7/8 versi JPEG kualitas 80. Simulasi dengan bingkai melewatkan semua tanda. Kedua pemeriksaan tidak mengubah model. Belum ada pengujian berkas asli pengguna atau set kamera smartphone baru. 79 tes Python, pip check, tipe TypeScript, build, Chrome 1280 dan 375 px lulus. Riwayat pengujian memakai SQLite sementara.
+
+## Fase 9.8 - Interpretasi skor
+
+Pada evaluasi deskriptif ulang 47 gambar eksternal fase 8 dan 8.5 (scripts.texture_probe.legacy, Detector.predict, scores.REAL >= 0,90), 22 mendapat skor foto asli tinggi termasuk 10 gambar AI. Tidak ada penyetelan dengan data uji. UI memisahkan kesimpulan dari rincian skor mentah. Persentase keaslian belum tervalidasi. Pelatihan ulang dan perluasan data belum dilakukan. Dua tes aturan Node mencakup empat kombinasi riwayat, 79 tes Python, pip check, pemeriksaan tipe, build dan Chrome 1280 serta 375 px lulus.
+
+Ringkasan hasil dan riwayat memakai aturan yang sama. Skor mentah tersedia di Rincian model visual. Dua tes ringkasan, 79 tes Python, pip check, lint TypeScript, build dan Chrome 1280 serta 375 px lulus setelah perubahan tampilan. Uji Chrome mencakup PNG dengan deklarasi AI dan JPEG hasil konversi pada layar 375 px. Model tetap sama.

@@ -1,18 +1,12 @@
-﻿import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ArrowRight, ChartNoAxesColumn, CircleAlert, Cpu, FileImage, History, ImageUp,
   Info, LoaderCircle, LockKeyhole, RefreshCw, ScanLine, ShieldCheck, Trash2, X,
 } from 'lucide-react'
-import { explain, labels, percent, request, send, type Detection, type Entry } from './api'
+import { explain, labels, rawScore, request, send, type Detection, type Entry } from './api'
+import { conclusion } from './conclusion'
 import './style.css'
-
-function conclusion(result: Detection) {
-  if (result.provenance === 'ai_declared') return 'Metadata mencatat penggunaan AI'
-  if (result.corner_mark) return 'Ada pola mirip tanda air Gemini'
-  if (result.research && result.research.label !== result.label) return 'Kedua model berbeda pendapat'
-  return result.label === 'REAL' ? 'Keaslian belum bisa dipastikan' : 'Pola visual menyerupai gambar AI'
-}
 
 function originNote(result: Detection) {
   switch (result.provenance) {
@@ -23,7 +17,7 @@ function originNote(result: Detection) {
     case 'unverified':
       return 'Metadata C2PA tidak lolos pemeriksaan. Asal gambar belum diketahui.'
     default:
-      return 'Pemeriksaan metadata tidak tersedia. Perbarui backend dan periksa dependensi.'
+      return 'Pemeriksaan metadata tidak tersedia. Asal gambar belum diketahui.'
   }
 }
 
@@ -34,23 +28,29 @@ function Results({ result, thinking }: { result?: Detection; thinking: boolean }
       <h3 className="text-2xl font-bold mb-2">{conclusion(result)}</h3>
       <p className="mb-4">{originNote(result)}</p>
       {result.corner_mark && <p className="text-mint mb-4">Pola bintang di kanan bawah menyerupai tanda air Gemini. Ikon serupa bisa ditambahkan siapa saja. Pemeriksaan ini tidak membaca SynthID.</p>}
-      {result.research && <div className="text-sm mb-4 rounded-lg bg-[#0b172c] p-3">
+      <details className="rounded-xl bg-[#0b172c] p-4 text-sm">
+        <summary className="cursor-pointer font-semibold text-mint">Rincian model visual</summary>
+        <p className="my-3">CNN membandingkan pola piksel dengan contoh CIFAKE. Skor 0 sampai 1 hanya menunjukkan kelas yang lebih disukai model. Skor ini tidak mengukur peluang gambar asli.</p>
+        <div className="mb-4">
         <div>CNN 32 px · {labels[result.label]}</div>
+        {result.research && <>
         <div className="text-mint">Tekstur 224 px · {labels[result.research.label]}</div>
         <p className="mt-2">Tekstur hanya memberi label. Model ini salah menandai 14 dari 23 referensi eksternal sebagai AI.</p>
-      </div>}
+        </>}
+      </div>
       <h4 className="text-sm font-semibold mb-2">Skor mentah CNN 32 px</h4>
       {(['AI_GENERATED', 'REAL'] as const).map(key =>
         <label className="block mb-4" key={key}>
-          <output className="float-right font-semibold">{percent.format(result.scores[key])}</output>
+          <output className="float-right font-semibold">{rawScore.format(result.scores[key])}</output>
           Pola {labels[key].toLowerCase()}
           <progress className={key} value={result.scores[key]} max={1}/>
         </label>)}
       <p className="flex gap-2 items-center"><Cpu size={16}/> CNN · Epoch {result.best_epoch} · {result.device.toUpperCase()}</p>
+      </details>
     </div> : <div className="flex flex-col items-center justify-center flex-1 py-7 text-center">
       <div className="radar">{thinking ? <LoaderCircle className="animate-spin"/> : <ScanLine/>}</div>
       <h3 className="font-semibold text-lg mt-4">{thinking ? 'Menganalisis gambar…' : 'Menunggu analisis'}</h3>
-      <p className="mt-1">{thinking ? 'Model sedang membaca pola gambar.' : 'Skor buatan AI dan foto asli akan muncul di sini.'}</p>
+      <p className="mt-1">{thinking ? 'Model sedang membaca pola gambar.' : 'Kesimpulan dan alasannya akan muncul di sini.'}</p>
     </div>}
     <aside className="flex gap-3"><Info size={17} className="shrink-0 mt-0.5"/>
       <div>Skor mentah CIFAKE 32 × 32 bukan bukti keaslian. Dalam uji kecil di luar CIFAKE, model hanya mengenali 2 dari 12 gambar AI.</div>
@@ -99,10 +99,8 @@ function HistoryPanel({ revision, analyzing }: { revision: number; analyzing: bo
         <div key={id} className="flex flex-wrap justify-between gap-2 py-4 border-b border-line text-sm">
           <time dateTime={created_at}>{new Date(created_at).toLocaleString('id-ID')}</time>
           <p>{image.format} · {image.width} × {image.height} px</p>
-          <b>{detection.provenance === 'ai_declared' && <span className="block text-mint">C2PA · Deklarasi AI</span>}
-            {detection.corner_mark && <span className="block text-mint">Pola mirip tanda air Gemini</span>}
-            CNN · Pola {labels[detection.label].toLowerCase()} · {percent.format(detection.confidence)}
-            {detection.research && <span className="block text-mint">Tekstur · {labels[detection.research.label]}</span>}
+          <b className={detection.provenance === 'ai_declared' ? 'text-mint' : ''}>
+            {conclusion(detection)}
           </b>
         </div>)}
     </div>

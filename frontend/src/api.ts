@@ -1,4 +1,4 @@
-﻿export const labels = { REAL: 'Foto asli', AI_GENERATED: 'Buatan AI' }
+export const labels = { REAL: 'Foto asli', AI_GENERATED: 'Buatan AI' }
 export type Detection = {
   corner_mark?: boolean
   provenance?: 'ai_declared' | 'no_declaration' | 'unverified' | 'unavailable'
@@ -15,7 +15,7 @@ export type Entry = {
   detection: Detection
   image: { format: string; width: number; height: number }
 }
-export const percent = new Intl.NumberFormat('id-ID', { style: 'percent', maximumFractionDigits: 1 })
+export const rawScore = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 3 })
 
 const messages: Record<string, string> = {
   research_unavailable: 'Bobot riset tidak tersedia atau tidak cocok. Nonaktifkan perbandingan untuk memakai CNN.',

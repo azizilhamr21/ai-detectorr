@@ -41,6 +41,7 @@ Gunakan pengaturan direktori sementara dan cache npm di atas. Instal dependensi 
 
 ```powershell
 npm.cmd --prefix frontend run build
+npm.cmd --prefix frontend test
 .\backend\venv\Scripts\python.exe -m unittest discover -s tests -v
 .\backend\venv\Scripts\python.exe -m pip check
 npm.cmd --prefix frontend run test:browser
@@ -73,3 +74,12 @@ Untuk mengulang pengukuran Windows dengan checkpoint terverifikasi dan data lati
 Untuk riset pribadi nonkomersial, centang **Bandingkan dengan model tekstur 224 px** sebelum analisis. Mulai ulang backend jika masih memakai versi lama dan ulangi build bila memakai /app/. POST /api/predict?compare_texture=true menambahkan detection.research berisi model dan label pada hasil serta riwayat. Skor tetap milik CNN. Tanpa opsi ini respons lama tetap sama. Model pembanding salah menandai 14 dari 23 referensi eksternal sebagai AI. Jangan gunakan sebagai bukti. Lihat [evaluasi dan batas penggunaan](docs/phase96.md).
 
 Perbandingan dan tes browser 375 px memerlukan models/phase96_research/texture.npz serta .cache/torch/hub/checkpoints/efficientnet_b0_rwightman-7f5810bc.pth dengan hash tepercaya. Bila berkas tidak tersedia, nonaktifkan perbandingan. Mode biasa hanya membutuhkan checkpoint CNN.
+
+## Fase 9.7 - Pemeriksaan asal gambar
+
+Gunakan backend/requirements.txt terbaru termasuk c2pa-python. Mulai ulang Uvicorn dan muat ulang UI. Unggah lagi file asli untuk analisis baru. Pemeriksaan lokal otomatis menambahkan detection.provenance (ai_declared, no_declaration, unverified atau unavailable) dan detection.corner_mark (boolean) pada prediksi dan riwayat baru. Nilai false termasuk kasus gambar terlalu kecil. Tidak ada bukti keaslian dari ketiadaan tanda. Identitas penerbit C2PA tidak diverifikasi. Skor mentah CNN hanya tersedia di Rincian model visual. Tes Chrome 375 px memerlukan datasets/raw/phase8/nanobanana/p001.png beserta model riset. Lihat [hasil dan batas fase 9.7](docs/phase97.md).
+
+
+## Fase 9.8 - Interpretasi hasil
+
+Panel dan riwayat menggunakan kesimpulan yang sama. Urutan tampilan mengutamakan deklarasi C2PA, petunjuk pola sudut, konflik model, lalu kemiripan visual. Skor 0 sampai 1 di Rincian model visual berasal dari CNN saja. Jangan membacanya sebagai peluang keaslian. Nilai API dan data SQLite tidak berubah. Untuk tes aturan tampilan dengan Node 24 jalankan `node --test frontend/conclusion.test.mjs` dari root.

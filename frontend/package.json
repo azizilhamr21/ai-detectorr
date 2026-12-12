@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite",
     "lint": "tsc --noEmit",
+    "test": "node --test conclusion.test.mjs",
     "build": "npm run lint && vite build",
     "test:browser": "..\\backend\\venv\\Scripts\\python.exe ..\\scripts\\browser_local.py"
   },
