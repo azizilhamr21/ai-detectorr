@@ -1,4 +1,12 @@
 """AI Detector Phase 2: local REST API and bounded image uploads."""
+from .detector import detector
+import logging
+import sqlite3
+import json
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+
 from fastapi import FastAPI, File, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -23,7 +31,7 @@ class UploadBodyLimitMiddleware:
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        if not (scope["type"] == "http" and scope["method"] == "POST" and scope["path"] == "/api/upload"):
+        if not (scope["type"] == "http" and scope["method"] == "POST" and scope["path"] in {"/api/upload", "/api/predict"}):
             await self.app(scope, receive, send)
             return
 
@@ -91,14 +99,14 @@ def root():
 
 @app.get("/api/health")
 def health_check():
-    return {"status": "healthy", "backend": "online", "model": "not_loaded"}
+    return {"status": "healthy", "backend": "online", "model": "loaded" if detector.model is not None else "not_loaded"}
 
 
 @app.get("/api/info")
 def system_info():
     return {"project": "AI Detector", "supported_media": ["image"],
             "supported_formats": list(ALLOWED_FORMATS), "image_validation": "available",
-            "image_detection": "in_development", "video_detection": "planned", "model_loaded": False,
+            "image_detection": "available", "video_detection": "planned", "model_loaded": detector.model is not None,
             "limits": {"max_file_bytes": MAX_FILE_BYTES, "max_pixels": MAX_PIXELS,
                        "max_dimension": MAX_DIMENSION}}
 
@@ -117,3 +125,46 @@ def upload_image(file: UploadFile = File(...)):
     return {"status": "validated", "image": metadata,
             "detection": {"status": "not_available", "label": None, "confidence": None},
             "stored": False}
+
+
+HISTORY_DB = Path(__file__).resolve().parents[2] / 'storage/results/history.sqlite3'
+
+def history_connection():
+    HISTORY_DB.parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(HISTORY_DB, timeout=5)
+    db.execute('CREATE TABLE IF NOT EXISTS history (id TEXT PRIMARY KEY, created TEXT NOT NULL, result TEXT NOT NULL)')
+    return db
+
+@app.post('/api/predict')
+def predict_image(file: UploadFile = File(...)):
+    try:
+        data = file.file.read(MAX_FILE_BYTES + 1)
+        metadata = validate_image(data, file.content_type)
+    except ImageValidationError as exc:
+        return error_response(exc.status, exc.code, exc.message)
+    finally:
+        file.file.close()
+    try:
+        result = detector.predict(data)
+    except Exception:
+        logging.exception('Inference failed')
+        return error_response(503, 'inference_unavailable', 'Model unavailable or inference failed.')
+    entry = {'id':str(uuid.uuid4()), 'created_at':datetime.now(timezone.utc).isoformat(), 'image':metadata, 'detection':result}
+    try:
+        from contextlib import closing
+        with closing(history_connection()) as db, db:
+            db.execute('INSERT INTO history VALUES (?,?,?)', (entry['id'],entry['created_at'],json.dumps(entry,allow_nan=False)))
+    except (OSError, sqlite3.Error):
+        logging.exception('History storage failed')
+        return error_response(503, 'storage_unavailable', 'Result storage unavailable.')
+    return {'status':'completed', **entry, 'stored':True, 'image_stored':False}
+
+@app.get('/api/history')
+def history():
+    from contextlib import closing
+    try:
+        with closing(history_connection()) as db:
+            rows = db.execute('SELECT result FROM history ORDER BY created DESC LIMIT 100').fetchall()
+        return {'items':[json.loads(r[0]) for r in rows]}
+    except (OSError, sqlite3.Error):
+        return error_response(503, 'storage_unavailable', 'Result storage unavailable.')
