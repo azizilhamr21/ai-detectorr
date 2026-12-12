@@ -1,0 +1,1 @@
+Evaluate best.pt with scripts/evaluate_model.py. Test metrics are CIFAKE-specific; softmax scores are not calibrated probabilities. Manifest checks verify recorded hashes, not current image bytes. Never tune on held-out test results.
