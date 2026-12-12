@@ -27,3 +27,7 @@ node --check frontend/app.js
 ```
 
 Jangan buka server ke publik. Skor belum dikalibrasi. Video belum didukung. Lihat [status](PROJECT_STATUS.md) dan [roadmap](ROADMAP.md).
+
+## Evaluasi skor
+
+Baca [laporan fase 8](docs/phase8.md) untuk perintah reproduksi dan hasil lintas generator. Kalibrasi CIFAKE memperburuk skor eksternal pada sampel kecil. Aplikasi tetap menggunakan skor mentah.

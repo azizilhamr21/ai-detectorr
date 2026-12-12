@@ -14,4 +14,8 @@ Audit awal atas main ff3564e, bersih dan sama dengan origin/main. README kosong,
 
 Skor softmax belum dikalibrasi. Belum ada bukti generalisasi lintas generator atau video. Status model not_loaded normal sebelum prediksi pertama. /api/info mengumumkan kemampuan deteksi tanpa memastikan checkpoint dapat dimuat. Fallback CUDA saat pemindahan model tidak mencakup semua kegagalan inferensi.
 
-Validasi dan prediksi mengirim berkas dua kali. Inferensi memakai satu kunci. Batas unggahan per permintaan belum membatasi total memori saat banyak permintaan. SQLite belum memiliki retensi, autentikasi atau isolasi pengguna. Jangan publikasikan. TestClient memberi peringatan deprekasi httpx. Belum dilakukan audit kerentanan paket. Lanjutkan fase 8 sesuai ROADMAP.md.
+Validasi dan prediksi mengirim berkas dua kali. Inferensi memakai satu kunci. Batas unggahan per permintaan belum membatasi total memori saat banyak permintaan. SQLite belum memiliki retensi, autentikasi atau isolasi pengguna. Jangan publikasikan. TestClient memberi peringatan deprekasi httpx. Belum dilakukan audit kerentanan paket. Lihat hasil fase 8 di bawah.
+
+## Fase 8 — Evaluasi selesai
+
+Kalibrasi suhu membantu CIFAKE tetapi memperburuk skor pada 23 sampel eksternal. Model melewatkan 10 dari 12 gambar AI eksternal. Keputusan saat ini adalah mempertahankan skor mentah dan menampilkan peringatan di UI. Lihat [metode dan batas interpretasi](docs/phase8.md). Checkpoint dan API tetap sama. 56 tes lulus, termasuk 5 tes baru. Fase 9 berikutnya mencakup keamanan dan kinerja. Perlu evaluasi eksternal lebih besar sebelum penggunaan umum.

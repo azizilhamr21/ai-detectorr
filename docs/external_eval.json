@@ -1,0 +1,95 @@
+{
+  "results": {
+    "original": {
+      "raw": {
+        "ece": 0.4578125587898029,
+        "brier": 0.3978598852193175,
+        "nll": 1.1924834217116842,
+        "accuracy": 0.43478260869565216,
+        "samples": 23
+      },
+      "calibrated": {
+        "ece": 0.47041760696846835,
+        "brier": 0.41999538827922384,
+        "nll": 1.3554433812985907,
+        "accuracy": 0.43478260869565216,
+        "samples": 23
+      },
+      "correct": {
+        "real": 8,
+        "bing": 0,
+        "dalle": 2,
+        "nanobanana": 0
+      }
+    },
+    "jpeg75": {
+      "raw": {
+        "ece": 0.457715574748241,
+        "brier": 0.3970777925610644,
+        "nll": 1.191525312898073,
+        "accuracy": 0.43478260869565216,
+        "samples": 23
+      },
+      "calibrated": {
+        "ece": 0.4699457363379066,
+        "brier": 0.4190768232498944,
+        "nll": 1.3543992362208375,
+        "accuracy": 0.43478260869565216,
+        "samples": 23
+      },
+      "correct": {
+        "real": 8,
+        "bing": 0,
+        "dalle": 2,
+        "nanobanana": 0
+      }
+    },
+    "resize128": {
+      "raw": {
+        "ece": 0.4284008485799558,
+        "brier": 0.41078685103190254,
+        "nll": 1.3018175173807394,
+        "accuracy": 0.5217391304347826,
+        "samples": 23
+      },
+      "calibrated": {
+        "ece": 0.44516611714852344,
+        "brier": 0.4301891750001122,
+        "nll": 1.4884760185468253,
+        "accuracy": 0.5217391304347826,
+        "samples": 23
+      },
+      "correct": {
+        "real": 10,
+        "bing": 0,
+        "dalle": 2,
+        "nanobanana": 0
+      }
+    }
+  },
+  "sha256": {
+    "real/astronaut.png": "88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5",
+    "real/brick.png": "7966caf324f6ba843118d98f7a07746d22f6a343430add0233eca5f6eaaa8fcf",
+    "real/camera.png": "b0793d2adda0fa6ae899c03989482bff9a42d3d5690fc7e3648f2795d730c23a",
+    "real/chelsea.png": "596aa1e7cb875eb79f437e310381d26b338a81c2da23439704a73c4651e8c4bb",
+    "real/coffee.png": "cc02f8ca188b167c775a7101b5d767d1e71792cf762c33d6fa15a4599b5a8de7",
+    "real/coins.png": "f8d773fc9cfa6f4d8e5942dc34d0a0788fcaed2a4fefbbed0aef5398d7ef4cba",
+    "real/grass.png": "b6b6022426b38936c43a4ac09635cd78af074e90f42ffa8227ac8b7452d39f89",
+    "real/gravel.png": "c48615b451bf1e606fbd72c0aa9f8cc0f068ab7111ef7d93bb9b0f2586440c12",
+    "real/hubble_deep_field.jpg": "3a19c5dd8a927a9334bb1229a6d63711b1c0c767fb27e2286e7c84a3e2c2f5f4",
+    "real/moon.png": "78739619d11f7eb9c165bb5d2efd4772cee557812ec847532dbb1d92ef71f577",
+    "real/rocket.jpg": "c2dd0de7c538df8d111e479619b129464d0269d0ae5fd18ca91d33a7fdfea95c",
+    "bing/p001.jpg": "c4f264efe6beac4e27f9526d75bc7e2890d9548ffaac1e4a0ea938f941ccd30b",
+    "bing/p002.jpg": "a0ffc31cc25e4aa1dfce37ef2db0d89471b7aa21cad44af9b4d34d1ad6e45bd0",
+    "bing/p003.jpg": "eda7c53497b555044513e16817d0f7b236ac6072b83331a4406dc98eb14e5776",
+    "bing/p004.jpg": "14ff6f227d0122787f4e3a528991e595c66de9ec38cc40c68d55e9bef7609d76",
+    "dalle/p001.png": "3f0fee4ddcf13304e796e3896c7a9b2b3132376563439fae8e568eb0e5a30750",
+    "dalle/p002.png": "9888562859383a535ec8105628785710f3ae8b299c72adee4d425ceb3ac81cd6",
+    "dalle/p003.png": "bad32fb2e4f5685bbf72eb64b84db1c35020a7fe768149970ce076d19bed4031",
+    "dalle/p004.png": "f2cc65f03bd6ad68338d564e9cbfbccbb18fad759c5b6ed7126009a27a044bc8",
+    "nanobanana/p001.png": "f1e7d00366e9e209867803ca6ffcbdea6b2b9f2780114c798da68786c23de8fa",
+    "nanobanana/p002.png": "558f29b1d1d101f56251ce928b1abaf65fd6c9545f3970e48ce61343d1fb1681",
+    "nanobanana/p003.png": "32eec99e6bba6c9fcd0d1d0ccb518cca3ce34c0c4659d4190bd99858307be888",
+    "nanobanana/p004.png": "f1390aa19dc9161ab94cf9a8916eaec3cf48dda3123e259f89f9e38950fd1d7f"
+  }
+}
