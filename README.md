@@ -31,3 +31,5 @@ Jangan buka server ke publik. Skor belum dikalibrasi. Video belum didukung. Liha
 ## Evaluasi skor
 
 Baca [laporan fase 8](docs/phase8.md) untuk perintah reproduksi dan hasil lintas generator. Kalibrasi CIFAKE memperburuk skor eksternal pada sampel kecil. Aplikasi tetap menggunakan skor mentah.
+
+[Percobaan transfer learning fase 8.5](docs/phase85.md) membandingkan CNN aplikasi dengan EfficientNet-B0 dan ConvNeXt-Tiny. CNN tetap aktif.

@@ -19,3 +19,7 @@ Validasi dan prediksi mengirim berkas dua kali. Inferensi memakai satu kunci. Ba
 ## Fase 8 — Evaluasi selesai
 
 Kalibrasi suhu membantu CIFAKE tetapi memperburuk skor pada 23 sampel eksternal. Model melewatkan 10 dari 12 gambar AI eksternal. Keputusan saat ini adalah mempertahankan skor mentah dan menampilkan peringatan di UI. Lihat [metode dan batas interpretasi](docs/phase8.md). Checkpoint dan API tetap sama. 56 tes lulus, termasuk 5 tes baru. Fase 9 berikutnya mencakup keamanan dan kinerja. Perlu evaluasi eksternal lebih besar sebelum penggunaan umum.
+
+## Fase 8.5 — Eksperimen ringan selesai
+
+Dua kali pengujian CUDA menghasilkan JSON identik. EfficientNet-B0 mendeteksi 10/12 gambar AI eksternal tetapi salah menandai 6/12 referensi. ConvNeXt-Tiny salah menandai 11/12 referensi. Aplikasi tetap memakai CNN lama. 60 tes lulus. Lihat [metode dan hasil](docs/phase85.md). Pelatihan multi-generator skala besar dan penggantian model belum dilakukan. Fase 9 tetap berfokus pada keamanan dan kinerja.

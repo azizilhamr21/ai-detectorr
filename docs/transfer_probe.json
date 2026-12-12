@@ -1,0 +1,165 @@
+{
+  "device": "cuda",
+  "seed": 85,
+  "external_sha256": {
+    "real/fruits.jpg": "9c031d80a1c52da5eca790db896baffec6a7e52bf786cdb7bbfca5c7f880e6a1",
+    "real/baboon.jpg": "1a1dd18d78eec44420af3b0b7f08ee3d41c982916cae3ce203d7ff35d754cc0f",
+    "real/building.jpg": "742a1baad62ac82e91e718e77eedf7e85c2eddc4badfb8c87c6cbc86c45a8b07",
+    "real/left01.jpg": "9621899098adffa1440c8264606bb7be535ccfd9ad126ae8e0bd9b0c5a5b8676",
+    "real/messi5.jpg": "1d570e49654e84c7a943918537bd9e5e1ef82920152e147c834006e235be97c9",
+    "real/butterfly.jpg": "34a99716b78ded10eae87b4880de739d3e68cc7dd1a96812bb28f469d5eeaea8",
+    "real/graf1.png": "1504b769303c7bde00fa578eeaad3c68e02aceabeb1242e556f1f8d19e4bdea5",
+    "real/basketball1.png": "ba06f6701f7260998b430c39b6557f775497e6ce7b1a74f0b7ea6af371bf54a6",
+    "real/rubberwhale1.png": "eb312435369dac9efcc92f7e098edbd9ed8d7e6dfede8b3b4d8e3702cd80b796",
+    "real/home.jpg": "23b8cf46a1965d0ec33459b875aed43187802834db49e0daa9fa2cc842e9d8d2",
+    "real/sudoku.png": "3cd9ab173f7178c0a16bba9f867062b58b5d60918d5aeb8ced85cba0b24c353a",
+    "real/box.png": "1094629c1e2ebbc8a9ae2c9c63e18c1dff0f5f1481146e02f3b11a3d30feb20a",
+    "dalle/p005.png": "2c65c261164b400334be5f51900901dca6ad017ec89abbc3228ed1126542fd85",
+    "dalle/p006.png": "e5d523262ab2dede05d4e0a27a36cd6aade312d2b3e0de5e2e5f008eac2bb30e",
+    "dalle/p007.png": "8fdfd413411cca1ae37040e416be0ef05bb28160a1e0b5b257ad8fc2dfddc699",
+    "dalle/p008.png": "454d94b7f0b5f291686a2435dc46feaea57b5e82999b1d92bb51815a5131439c",
+    "bing/p005.jpg": "290b7b882377c7e2c526b7ca5848b6b7d4aa2384498b72c1ab43f52fa68c3be8",
+    "bing/p006.jpg": "d4a2b0df510d33dfc251e1ed19443395522f6aa2ef800472b5a8ab7d58430006",
+    "bing/p007.jpg": "501f20c536771a93acdfb7a5b5df539f68be16a8a438f1446c342c5c55f15602",
+    "bing/p008.jpg": "c25a7ec57cb1d96efa7c04b11fdc13188c8108ec87b89cdcc7c6dec0ee68a869",
+    "nanobanana/p005.png": "a917380dec82f373331bbe5671f18cb6ed419fb99fd9ecd5dabccf214bd54e77",
+    "nanobanana/p006.png": "10872537d02bad339a20a902cf821a48c6b83eaa17229fdb5ae788277a2cfa57",
+    "nanobanana/p007.png": "bc2a4c3b54c31e68ae0098a1dd20fa2b69d529842e29dbd7d41d4a91fe077ab6",
+    "nanobanana/p008.png": "bd399f50a378ee2822e5b40e70b67ff72d7906e7ebedf2f2dce689a5b9f841b6"
+  },
+  "baseline": {
+    "temperature": 0.842503867563181,
+    "test": {
+      "raw": {
+        "ece": 0.0366283663343928,
+        "brier": 0.04524143750908782,
+        "nll": 0.1615983890700657,
+        "accuracy": 0.9453125,
+        "samples": 512
+      },
+      "calibrated": {
+        "ece": 0.03010117062731539,
+        "brier": 0.04451855549402489,
+        "nll": 0.15908601430303412,
+        "accuracy": 0.9453125,
+        "samples": 512
+      },
+      "false_positive": 9,
+      "false_negative": 19
+    },
+    "external": {
+      "raw": {
+        "ece": 0.460608623127585,
+        "brier": 0.4294325536170149,
+        "nll": 1.4442826494157532,
+        "accuracy": 0.4166666666666667,
+        "samples": 24
+      },
+      "calibrated": {
+        "ece": 0.4809550314444708,
+        "brier": 0.4522858063882598,
+        "nll": 1.6566500789808423,
+        "accuracy": 0.4166666666666667,
+        "samples": 24
+      },
+      "false_positive": 3,
+      "false_negative": 11,
+      "correct": {
+        "real": 9,
+        "bing": 0,
+        "dalle": 1,
+        "nanobanana": 0
+      }
+    }
+  },
+  "efficientnet_b0": {
+    "temperature": 1.780974610282417,
+    "test": {
+      "raw": {
+        "ece": 0.09642548682145353,
+        "brier": 0.11872730667096967,
+        "nll": 0.426813653126043,
+        "accuracy": 0.845703125,
+        "samples": 512
+      },
+      "calibrated": {
+        "ece": 0.042712657288407355,
+        "brier": 0.10777037361614157,
+        "nll": 0.338429121771726,
+        "accuracy": 0.845703125,
+        "samples": 512
+      },
+      "false_positive": 40,
+      "false_negative": 39
+    },
+    "external": {
+      "raw": {
+        "ece": 0.28810723110274017,
+        "brier": 0.2673950331763409,
+        "nll": 1.1104191045717642,
+        "accuracy": 0.6666666666666666,
+        "samples": 24
+      },
+      "calibrated": {
+        "ece": 0.24353890793508723,
+        "brier": 0.22999474959736824,
+        "nll": 0.7318928427178101,
+        "accuracy": 0.6666666666666666,
+        "samples": 24
+      },
+      "false_positive": 6,
+      "false_negative": 2,
+      "correct": {
+        "real": 6,
+        "bing": 4,
+        "dalle": 3,
+        "nanobanana": 3
+      }
+    }
+  },
+  "convnext_tiny": {
+    "temperature": 1.5827179941278056,
+    "test": {
+      "raw": {
+        "ece": 0.06834565897746903,
+        "brier": 0.09401126601057763,
+        "nll": 0.3516848267155664,
+        "accuracy": 0.88671875,
+        "samples": 512
+      },
+      "calibrated": {
+        "ece": 0.04726433984348889,
+        "brier": 0.08813738507513502,
+        "nll": 0.28409987085038924,
+        "accuracy": 0.88671875,
+        "samples": 512
+      },
+      "false_positive": 35,
+      "false_negative": 23
+    },
+    "external": {
+      "raw": {
+        "ece": 0.47058251381273325,
+        "brier": 0.4568650118933086,
+        "nll": 3.6632155568665055,
+        "accuracy": 0.5416666666666666,
+        "samples": 24
+      },
+      "calibrated": {
+        "ece": 0.4559987876205249,
+        "brier": 0.43595433540073514,
+        "nll": 2.343843893782673,
+        "accuracy": 0.5416666666666666,
+        "samples": 24
+      },
+      "false_positive": 11,
+      "false_negative": 0,
+      "correct": {
+        "real": 1,
+        "bing": 4,
+        "dalle": 4,
+        "nanobanana": 4
+      }
+    }
+  }
+}
