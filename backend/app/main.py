@@ -119,9 +119,12 @@ def health_check():
 
 @app.get("/api/info")
 def system_info():
+    loaded = detector.model is not None
+    readiness = 'loaded' if loaded else ('unchecked' if detector.path.is_file() else 'missing')
     return {"project": "AI Detector", "supported_media": ["image"],
             "supported_formats": list(ALLOWED_FORMATS), "image_validation": "available",
-            "image_detection": "available", "video_detection": "planned", "model_loaded": detector.model is not None,
+            "image_detection": "unavailable" if readiness == "missing" else "available",
+            "model_status": readiness, "video_detection": "planned", "model_loaded": loaded,
             "limits": {"max_file_bytes": MAX_FILE_BYTES, "max_pixels": MAX_PIXELS,
                        "max_dimension": MAX_DIMENSION}}
 
