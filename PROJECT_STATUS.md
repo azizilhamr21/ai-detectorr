@@ -12,7 +12,7 @@ Audit awal atas main ff3564e, bersih dan sama dengan origin/main. README kosong,
 
 ## Batas dan utang teknis
 
-Skor softmax belum dikalibrasi. Belum ada bukti generalisasi lintas generator atau video. Status model not_loaded normal sebelum prediksi pertama. /api/info mengumumkan kemampuan deteksi tanpa memastikan checkpoint dapat dimuat. Fallback CUDA saat pemindahan model tidak mencakup semua kegagalan inferensi.
+Skor softmax belum dikalibrasi. Belum ada bukti generalisasi lintas generator atau video. Status model not_loaded normal sebelum prediksi pertama. /api/info melaporkan missing, unchecked atau loaded. Validasi isi terjadi saat pemuatan. Fallback CUDA saat pemindahan model tidak mencakup semua kegagalan inferensi.
 
 Validasi dan prediksi mengirim berkas dua kali. Inferensi memakai satu kunci. Batas unggahan per permintaan belum membatasi total memori saat banyak permintaan. SQLite belum memiliki retensi, autentikasi atau isolasi pengguna. Jangan publikasikan. TestClient memberi peringatan deprekasi httpx. Belum dilakukan audit kerentanan paket. Lihat hasil fase 8 di bawah.
 
@@ -23,3 +23,7 @@ Kalibrasi suhu membantu CIFAKE tetapi memperburuk skor pada 23 sampel eksternal.
 ## Fase 8.5 — Eksperimen ringan selesai
 
 Dua kali pengujian CUDA menghasilkan JSON identik. EfficientNet-B0 mendeteksi 10/12 gambar AI eksternal tetapi salah menandai 6/12 referensi. ConvNeXt-Tiny salah menandai 11/12 referensi. Aplikasi tetap memakai CNN lama. 60 tes lulus. Lihat [metode dan hasil](docs/phase85.md). Pelatihan multi-generator skala besar dan penggantian model belum dilakukan. Fase 9 tetap berfokus pada keamanan dan kinerja.
+
+## Fase 8.6 — Pilihan A dan audit
+
+[Audit dan hasil](docs/phase86.md). Dua eksperimen CUDA menghasilkan laporan identik dan parameter kandidat cocok. EfficientNet-B0 benar pada 190/237 gambar berpasangan, namun 20/96 foto salah ditandai AI. Kandidat khusus riset nonkomersial tetap terpisah. CNN aktif tidak berubah. 65 tes lulus. Sebelum rilis perlu menekan positif palsu, memperluas uji independen, dan menyelesaikan kontrol akses serta kinerja fase 9.
