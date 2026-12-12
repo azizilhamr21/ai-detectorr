@@ -8,7 +8,8 @@ import { explain, labels, percent, request, send, type Detection, type Entry } f
 import './style.css'
 
 function conclusion(result: Detection) {
-  if (result.provenance === 'ai_declared') return 'Metadata menyatakan gambar dibuat AI'
+  if (result.provenance === 'ai_declared') return 'Metadata mencatat penggunaan AI'
+  if (result.corner_mark) return 'Ada pola mirip tanda air Gemini'
   if (result.research && result.research.label !== result.label) return 'Kedua model berbeda pendapat'
   return result.label === 'REAL' ? 'Keaslian belum bisa dipastikan' : 'Pola visual menyerupai gambar AI'
 }
@@ -16,9 +17,9 @@ function conclusion(result: Detection) {
 function originNote(result: Detection) {
   switch (result.provenance) {
     case 'ai_declared':
-      return 'Ada deklarasi pembuatan AI dalam C2PA. Identitas penerbit belum dipastikan. Skor visual bisa berbeda.'
+      return 'C2PA mencatat penggunaan AI generatif saat membuat atau mengedit gambar. Identitas penerbit belum dipastikan. Skor visual bisa berbeda.'
     case 'no_declaration':
-      return 'Tidak ditemukan deklarasi pembuatan AI. Menyimpan ulang atau mengambil tangkapan layar bisa menghilangkan metadata.'
+      return 'Tidak ditemukan deklarasi AI yang dikenali. Menyimpan ulang atau mengambil tangkapan layar bisa menghilangkan metadata.'
     case 'unverified':
       return 'Metadata C2PA tidak lolos pemeriksaan. Asal gambar belum diketahui.'
     default:
@@ -32,6 +33,7 @@ function Results({ result, thinking }: { result?: Detection; thinking: boolean }
     {result ? <div className="my-auto py-6">
       <h3 className="text-2xl font-bold mb-2">{conclusion(result)}</h3>
       <p className="mb-4">{originNote(result)}</p>
+      {result.corner_mark && <p className="text-mint mb-4">Pola bintang di kanan bawah menyerupai tanda air Gemini. Ikon serupa bisa ditambahkan siapa saja. Pemeriksaan ini tidak membaca SynthID.</p>}
       {result.research && <div className="text-sm mb-4 rounded-lg bg-[#0b172c] p-3">
         <div>CNN 32 px · {labels[result.label]}</div>
         <div className="text-mint">Tekstur 224 px · {labels[result.research.label]}</div>
@@ -98,6 +100,7 @@ function HistoryPanel({ revision, analyzing }: { revision: number; analyzing: bo
           <time dateTime={created_at}>{new Date(created_at).toLocaleString('id-ID')}</time>
           <p>{image.format} · {image.width} × {image.height} px</p>
           <b>{detection.provenance === 'ai_declared' && <span className="block text-mint">C2PA · Deklarasi AI</span>}
+            {detection.corner_mark && <span className="block text-mint">Pola mirip tanda air Gemini</span>}
             CNN · Pola {labels[detection.label].toLowerCase()} · {percent.format(detection.confidence)}
             {detection.research && <span className="block text-mint">Tekstur · {labels[detection.research.label]}</span>}
           </b>

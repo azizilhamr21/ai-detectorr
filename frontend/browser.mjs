@@ -33,9 +33,14 @@ try {
     await page.locator('#history time').waitFor()
     if (width === 375) {
       await page.getByText(/^Tekstur 224 px/).waitFor()
-      await page.getByText('Metadata menyatakan gambar dibuat AI').waitFor()
+      await page.getByText('Metadata mencatat penggunaan AI').waitFor()
       await page.locator('#history').getByText(/^C2PA/).waitFor()
       await page.locator('#history').getByText(/^Tekstur/).waitFor()
+      await input.setInputFiles(process.env.TEST_JPEG)
+      await page.getByText('converted.jpg').waitFor()
+      await page.getByRole('button', { name: 'Analisis gambar' }).click()
+      await page.getByRole('heading', {name: 'Ada pola mirip tanda air Gemini'}).waitFor()
+      await page.locator('#history time').nth(1).waitFor()
     } else {
       assert.equal(await page.locator('#history').getByText(/^Tekstur/).count(), 0)
     }

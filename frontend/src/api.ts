@@ -1,5 +1,6 @@
 ﻿export const labels = { REAL: 'Foto asli', AI_GENERATED: 'Buatan AI' }
 export type Detection = {
+  corner_mark?: boolean
   provenance?: 'ai_declared' | 'no_declaration' | 'unverified' | 'unavailable'
   research?: { model: 'texture96'; label: keyof typeof labels }
   label: keyof typeof labels

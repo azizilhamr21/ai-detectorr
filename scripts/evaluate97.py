@@ -7,6 +7,7 @@ from PIL import Image, ImageOps
 
 from backend.app.detector import Detector, ROOT
 from backend.app.provenance import inspect_origin
+from backend.app.mark import visible_mark
 from backend.app.research import TextureDetector
 from scripts.fetch_phase97 import OUT
 from scripts.texture_probe import legacy
@@ -33,7 +34,8 @@ def summarize(rows, cnn, texture):
             original_format = source.format
         for mode, data in versions(path.read_bytes()):
             counts = results.setdefault(mode, dict(n=0, cnn_ai=0, texture_ai=0, declared_ai=0,
-                                                   both_real=0, declared_despite_both_real=0))
+                                                   both_real=0, declared_despite_both_real=0,
+                                                   corner_mark=0, mark_despite_both_real=0))
             a = cnn.predict(data)["label"] == "AI_GENERATED"
             b = texture.predict(data)["label"] == "AI_GENERATED"
             fmt = original_format if mode == "original" else ("JPEG" if mode == "jpeg80" else "PNG")
@@ -41,6 +43,9 @@ def summarize(rows, cnn, texture):
             if origin == "unavailable":
                 raise RuntimeError("Pemeriksaan metadata tidak tersedia")
             declared = origin == "ai_declared"
+            mark = visible_mark(data)
+            counts["corner_mark"] += mark
+            counts["mark_despite_both_real"] += mark and not (a or b)
             counts["n"] += 1
             counts["cnn_ai"] += a
             counts["texture_ai"] += b

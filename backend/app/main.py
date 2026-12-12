@@ -3,6 +3,8 @@ from contextlib import closing, contextmanager
 from .access import Access, LocalAccess
 from .detector import detector
 from .research import texture
+from .provenance import inspect_origin
+from .mark import visible_mark
 import logging
 import sqlite3
 import json
@@ -178,6 +180,8 @@ def predict_image(request: Request, file: UploadFile = File(...), compare_textur
     except Exception:
         logging.exception('Inference failed')
         return error_response(503, 'inference_unavailable', 'Model unavailable or inference failed.')
+    result = {**result, "provenance": inspect_origin(data, metadata["format"]),
+              "corner_mark": visible_mark(data)}
     if compare_texture:
         try:
             result = {**result, "research": texture.predict(data)}

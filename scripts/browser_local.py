@@ -10,6 +10,7 @@ import tempfile
 from threading import Thread
 
 import uvicorn
+from PIL import Image
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / "backend"))
@@ -27,6 +28,10 @@ if __name__ == "__main__":
     main.app.state.access = Access({"browser": password})
     with tempfile.TemporaryDirectory() as temp, socket.socket() as sock:
         main.HISTORY_DB = Path(temp) / "browser.db"
+        sample_ai = root / "datasets/raw/phase8/nanobanana/p001.png"
+        converted = Path(temp) / "converted.jpg"
+        with Image.open(sample_ai) as image:
+            image.convert("RGB").save(converted, quality=80)
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
         server = uvicorn.Server(uvicorn.Config(main.app, access_log=False, proxy_headers=False))
@@ -35,7 +40,7 @@ if __name__ == "__main__":
         try:
             subprocess.run(["node", "browser.mjs"], cwd=root / "frontend", check=True,
                            env=dict(os.environ, TEST_PASSWORD=password, TEST_IMAGE=str(sample),
-                                    TEST_AI=str(root / "datasets/raw/phase8/nanobanana/p001.png"),
+                                    TEST_AI=str(sample_ai), TEST_JPEG=str(converted),
                                     TEST_API=f"http://127.0.0.1:{port}"), timeout=120)
         finally:
             server.should_exit = True
