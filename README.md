@@ -136,3 +136,13 @@ Gunakan cache dan venv seperti di atas. Dua perintah pertama mengambil foto dari
 ```
 
 Langkah terakhir membutuhkan manifest, metadata ponsel dan cache fitur asli fase 9.12. Hasilnya berupa manifest tambahan khusus latih di datasets/raw/phase913/manifests. Gunakan hash dalam [laporan fase 9.13](docs/phase913.md) untuk mengenali versi yang dilaporkan. Urutan dan isi Commons dapat berubah.
+
+## Fase 9.14 - Perbandingan setelah penambahan foto
+
+Untuk riset lokal nonkomersial, gunakan pengaturan cache di D dan venv di atas. Siapkan manifest, laporan, tiga bobot dan cache fitur asli serta JPEG 80 fase 9.12, dua ekstraktor terverifikasi, manifest kumulatif dan 60 JPEG fase 9.13. Jalankan dari root tanpa unduhan tambahan.
+
+```powershell
+.\backend\venv\Scripts\python.exe -m scripts.train914
+```
+
+Fitur baru tersimpan di .cache/phase914_v1. Manifest, klasifikator dan laporan berada di models/phase914_research dalam direktori bernama hash manifest tambahan. [Hasil fase 9.14](docs/phase914.md) belum memenuhi target untuk mengganti CNN.

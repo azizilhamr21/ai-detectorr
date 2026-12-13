@@ -95,3 +95,7 @@ CNN benar 9/16 (56,25%). Positif palsu 0/8 pada enam LAION dan dua Pexels menuru
 [Manifest tambahan](docs/phase913.md) memuat 23 foto latih dari empat model perangkat, termasuk delapan foto ponsel. Pemeriksaan terhadap 10.497 entri fase 9.12 selesai. Belum ada pelatihan, evaluasi akhir atau perubahan model aplikasi, API dan SQLite pengguna. Sebanyak 90 tes Python, dua tes Node, lint, build, pip check dan Chrome 1280 serta 375 px lulus.
 
 Perluasan ponsel menambah 37 JPEG dari lima model. Manifest kumulatif terverifikasi mencakup 60 foto dari sembilan model, termasuk 45 foto ponsel. Seluruh 23 entri awal tetap identik. Sebanyak 91 tes Python, dua tes Node, lint, build, pip check dan Chrome 1280 serta 375 px lulus. Peringatan deprekasi httpx pada TestClient masih muncul. Model aktif tetap CNN CIFAKE.
+
+## Fase 9.14 - 13 Desember 2026
+
+[Tiga klasifikator](docs/phase914.md) dilatih pada 10.421 gambar. Gabungan benar 43/48 di OpenFake, mendeteksi 22/24 AI dan salah menandai 3/24 referensi OpenFake, 2/29 HDR+ dan 5/29 ponsel modern. Hasil dasar, manifest dan hash bobot terverifikasi. CNN tetap aktif. Tidak ada akses uji akhir atau perubahan API dan SQLite pengguna. Sebanyak 94 tes Python, dua tes Node, lint, build, pip check serta Chrome 1280 dan 375 px lulus. Peringatan deprekasi httpx masih muncul.
