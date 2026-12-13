@@ -8,6 +8,10 @@ import { explain, labels, rawScore, request, send, type Detection, type Entry } 
 import { conclusion } from './conclusion'
 import './style.css'
 
+function comparisonName(model: NonNullable<Detection['research']>['model']) {
+  return model === 'combined914' ? 'Gabungan 9.14' : 'Tekstur 224 px'
+}
+
 function originNote(result: Detection) {
   switch (result.provenance) {
     case 'ai_declared':
@@ -28,16 +32,19 @@ function Results({ result, thinking }: { result?: Detection; thinking: boolean }
       <h3 className="text-2xl font-bold mb-2">{conclusion(result)}</h3>
       <p className="mb-4">{originNote(result)}</p>
       {result.corner_mark && <p className="text-mint mb-4">Pola bintang di kanan bawah menyerupai tanda air Gemini. Ikon serupa bisa ditambahkan siapa saja. Pemeriksaan ini tidak membaca SynthID.</p>}
+      <div className="mb-4 rounded-xl border border-line p-4 text-sm">
+        <div>CNN CIFAKE · {labels[result.label]}</div>
+        {result.research && <>
+          <div className="text-mint">{comparisonName(result.research.model)} · {labels[result.research.label]}</div>
+          <p className="mt-2 text-[#b3c4de]">{result.research.model === 'combined914'
+            ? 'Dalam validasi kecil, model gabungan salah menandai 5 dari 29 foto ponsel sebagai AI.'
+            : 'Model tekstur salah menandai 14 dari 23 referensi eksternal sebagai AI.'}</p>
+        </>}
+        <p className="mt-2">Label menunjukkan kemiripan visual. Foto asli juga bisa mendapat label AI.</p>
+      </div>
       <details className="rounded-xl bg-[#0b172c] p-4 text-sm">
         <summary className="cursor-pointer font-semibold text-mint">Rincian model visual</summary>
         <p className="my-3">CNN membandingkan pola piksel dengan contoh CIFAKE. Skor 0 sampai 1 hanya menunjukkan kelas yang lebih disukai model. Skor ini tidak mengukur peluang gambar asli.</p>
-        <div className="mb-4">
-        <div>CNN 32 px · {labels[result.label]}</div>
-        {result.research && <>
-        <div className="text-mint">Tekstur 224 px · {labels[result.research.label]}</div>
-        <p className="mt-2">Tekstur hanya memberi label. Model ini salah menandai 14 dari 23 referensi eksternal sebagai AI.</p>
-        </>}
-      </div>
       <h4 className="text-sm font-semibold mb-2">Skor mentah CNN 32 px</h4>
       {(['AI_GENERATED', 'REAL'] as const).map(key =>
         <label className="block mb-4" key={key}>
@@ -99,6 +106,7 @@ function HistoryPanel({ revision, analyzing }: { revision: number; analyzing: bo
         <div key={id} className="flex flex-wrap justify-between gap-2 py-4 border-b border-line text-sm">
           <time dateTime={created_at}>{new Date(created_at).toLocaleString('id-ID')}</time>
           <p>{image.format} · {image.width} × {image.height} px</p>
+          {detection.research && <span className="text-[#b3c4de]">CNN · {labels[detection.label]} / {comparisonName(detection.research.model)} · {labels[detection.research.label]}</span>}
           <b className={detection.provenance === 'ai_declared' ? 'text-mint' : ''}>
             {conclusion(detection)}
           </b>
@@ -110,7 +118,7 @@ function HistoryPanel({ revision, analyzing }: { revision: number; analyzing: bo
 function App() {
   const [selection, setSelection] = useState<{file: File; url: string}>()
   const [result, setResult] = useState<Detection>()
-  const [compare, setCompare] = useState(false)
+  const [compare, setCompare] = useState<'none' | 'combined914' | 'texture96'>('none')
   const [busy, setBusy] = useState<'upload' | 'predict'>()
   const [error, setError] = useState('')
   const [drag, setDrag] = useState(false)
@@ -145,7 +153,7 @@ function App() {
     try {
       const { detection } = await send('predict', selection.file, compare)
       if (!detection) throw new Error('Hasil analisis tidak tersedia.')
-      if (compare && !detection.research) setError('Backend lama hanya menjalankan CNN. Mulai ulang backend untuk membandingkan model.')
+      if (compare !== 'none' && detection.research?.model !== compare) setError('Pembanding yang dipilih belum aktif. Mulai ulang backend untuk membandingkan model.')
       setResult(detection)
       setRevision(n => n + 1)
     } catch (e) { setError(explain(e)) }
@@ -181,12 +189,19 @@ function App() {
               <button className="pick" disabled={!!busy} onClick={() => input.current?.click()}>Pilih gambar</button>
             </>}
           </div>
-          <label className="flex items-start gap-3 mb-4 text-sm cursor-pointer">
-            <input type="checkbox" className="mt-1 accent-mint" checked={compare} disabled={!!busy}
-              onChange={e => { setCompare(e.target.checked); setResult(undefined); setError('') }}/>
-            <span>Bandingkan dengan model tekstur 224 px
-              <span className="block text-xs text-[#b3c4de]">Eksperimen khusus riset nonkomersial · rentan salah menandai foto asli</span>
-            </span>
+          <label className="block mb-4 text-sm">
+            Pembanding visual
+            <select className="my-2 block w-full rounded-lg border border-line bg-[#0b172c] p-3"
+              value={compare} disabled={!!busy} onChange={e => {
+                setCompare(e.target.value as typeof compare)
+                setResult(undefined)
+                setError('')
+              }}>
+              <option value="none">Tanpa pembanding · CNN saja</option>
+              <option value="combined914">Gabungan 9.14 · eksperimen</option>
+              <option value="texture96">Tekstur 224 px · versi lama</option>
+            </select>
+            <span className="block text-xs text-[#b3c4de]">Pembanding khusus riset nonkomersial. Pilih Gabungan 9.14 untuk melihat kedua label.</span>
           </label>
           <button className="primary" onClick={analyze} disabled={!selection || !!busy}>
             {busy === 'predict' ? 'Menganalisis…' : 'Analisis gambar'} <ArrowRight size={18}/></button>

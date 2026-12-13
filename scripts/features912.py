@@ -10,6 +10,7 @@ import numpy as np
 from PIL import Image, ImageOps
 import torch
 
+from ml.combined import vectors, views
 from scripts.evaluate99 import ROOT, inspect_pixels
 from scripts.evaluate911 import MODEL, MANIFEST, PHONE_MANIFEST
 from scripts.fetch911 import DATA
@@ -62,27 +63,12 @@ def prepare(item, jpeg=False):
         image.save(buf, format='JPEG', quality=80)
         with Image.open(BytesIO(buf.getvalue())) as compressed:
             image = compressed.convert('RGB')
-    full = ImageOps.fit(image, (224, 224), Image.Resampling.BILINEAR)
-    crop = ImageOps.fit(image, (448, 448), Image.Resampling.BILINEAR).crop((112,112,336,336))
-    return sha, pixel, fp, np.stack([np.asarray(full), np.asarray(crop)])
+    return sha, pixel, fp, views(image)
 
 
-@torch.inference_mode()
 def encode(batch, models, device, cache=CACHE):
     images = np.concatenate([row[3] for row in batch])
-    x = torch.from_numpy(images).to(device).permute(0, 3, 1, 2).float() / 255
-    x = (x - x.new_tensor([.485, .456, .406])[:, None, None]) / x.new_tensor([.229, .224, .225])[:, None, None]
-    semantic = models[1](x[::2]).cpu().numpy()
-    layers = []
-    for i, layer in enumerate(models[0].features):
-        x = layer(x)
-        if i:
-            layers.extend([x.mean((2, 3)), x.std((2, 3))])
-        if i == 5:
-            break
-    texture = torch.cat(layers, 1).reshape(len(batch), -1).cpu().numpy()
-    if not np.isfinite(texture).all() or not np.isfinite(semantic).all():
-        raise ValueError('Fitur tidak valid')
+    texture, semantic = vectors(images, models, device)
     for i, (sha, pixel, fp, _) in enumerate(batch):
         target = cache / (sha + '.npz')
         with target.with_suffix('.tmp').open('wb') as f:

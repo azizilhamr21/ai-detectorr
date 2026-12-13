@@ -2,7 +2,7 @@ export const labels = { REAL: 'Foto asli', AI_GENERATED: 'Buatan AI' }
 export type Detection = {
   corner_mark?: boolean
   provenance?: 'ai_declared' | 'no_declaration' | 'unverified' | 'unavailable'
-  research?: { model: 'texture96'; label: keyof typeof labels }
+  research?: { model: 'texture96' | 'combined914'; label: keyof typeof labels }
   label: keyof typeof labels
   scores: Record<keyof typeof labels, number>
   confidence: number
@@ -39,9 +39,10 @@ export function explain(error: unknown) {
   return error instanceof Error && !(error instanceof TypeError || error instanceof SyntaxError)
     ? error.message : 'Tidak dapat menghubungi API. Periksa Uvicorn di port 8001.'
 }
-export function send(path: 'upload' | 'predict', file: File, compare = false) {
+export function send(path: 'upload' | 'predict', file: File, compare: 'none' | 'texture96' | 'combined914' = 'none') {
   const body = new FormData()
   body.append('file', file, 'gambar')
   return request<Pick<Entry, 'image'> & Partial<Pick<Entry, 'detection'>>>(
-    compare ? 'predict?compare_texture=true' : path, { method: 'POST', body })
+    compare === 'combined914' ? 'predict?compare_combined=true' :
+      compare === 'texture96' ? 'predict?compare_texture=true' : path, { method: 'POST', body })
 }

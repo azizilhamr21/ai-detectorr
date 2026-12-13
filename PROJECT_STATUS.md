@@ -99,3 +99,13 @@ Perluasan ponsel menambah 37 JPEG dari lima model. Manifest kumulatif terverifik
 ## Fase 9.14 - 13 Desember 2026
 
 [Tiga klasifikator](docs/phase914.md) dilatih pada 10.421 gambar. Gabungan benar 43/48 di OpenFake, mendeteksi 22/24 AI dan salah menandai 3/24 referensi OpenFake, 2/29 HDR+ dan 5/29 ponsel modern. Hasil dasar, manifest dan hash bobot terverifikasi. CNN tetap aktif. Tidak ada akses uji akhir atau perubahan API dan SQLite pengguna. Sebanyak 94 tes Python, dua tes Node, lint, build, pip check serta Chrome 1280 dan 375 px lulus. Peringatan deprekasi httpx masih muncul.
+
+## Fase 9.14.1 - Pembanding gabungan lokal
+
+Integrasi opsional 9.14 mempertahankan CNN, pembanding tekstur lama, C2PA dan struktur SQLite. Inferensi gabungan pada 48 gambar regresi OpenFake menghasilkan 43 benar, 22/24 AI terdeteksi dan 3/24 referensi salah ditandai AI. Ini hasil kandidat saja. Akurasi aturan tampilan baru belum diukur secara independen. Lima JPEG pengguna belum tersedia untuk analisis ulang.
+
+Sebanyak 98 tes Python, tiga tes Node, lint TypeScript, build, pip check dan Chrome 1280 serta 375 px lulus. Tes browser menggunakan SQLite sementara dan mencakup unggahan rusak, CNN, kedua pembanding, riwayat dan penghapusan. Peringatan deprekasi httpx masih muncul. Tidak ada pelatihan ulang atau akses uji akhir.
+
+## Fase 9.15 - 13 Desember 2026
+
+[Validasi 55 sumber baru](docs/phase915.md) menemukan 8/32 positif palsu ponsel pada Gabungan 9.14 dan 21/23 AI terdeteksi. Website dengan pembanding gabungan menampilkan 15/32 foto dan 17/23 gambar AI sebagai tidak pasti. Simulasi JPEG 1.280 mengubah satu label. Belum ada pengujian berkas WhatsApp pengguna atau generator yang belum dikenal. Tidak ada perubahan bobot, API, SQLite pengguna atau evaluasi akhir. Sebanyak 101 tes Python, tiga tes Node, lint, build, pip check dan Chrome 1280 serta 375 px lulus.

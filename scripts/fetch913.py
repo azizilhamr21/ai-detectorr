@@ -28,13 +28,13 @@ DEVICES = {
 }
 
 
-def camera(data, device):
+def camera(data, device, codes=None):
     with Image.open(BytesIO(data)) as img:
         if (img.format != 'JPEG' or max(img.size) > 8192
                 or img.width * img.height > 20_000_000):
             return None
         model = str(img.getexif().get(272, '')).strip()
-        expected = PHONES[device] if device in PHONES else (DEVICES[device],)
+        expected = codes or (PHONES[device] if device in PHONES else (DEVICES[device],))
         if model in expected or (device == 'Samsung Galaxy S21' and re.fullmatch('SM-G991[A-Z0-9]+', model)):
             img.load()
             return model
@@ -45,7 +45,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--phones', action='store_true')
     devices = PHONES if parser.parse_args().phones else DEVICES
-    OUT.mkdir(exist_ok=True, parents=True)
+    collect(devices, OUT)
+
+
+def collect(devices, folder, codes=None):
+    folder.mkdir(exist_ok=True, parents=True)
     with requests.Session() as session:
         session.trust_env = False
         session.headers['User-Agent'] = 'AiDetectorPhotoStudy/1.0 (https://github.com/azizilhamr21/ai-detectorr)'
@@ -60,7 +64,7 @@ def main():
                 key = info['sha1']
                 if not re.fullmatch('[0-9a-f]{40}', key) or min(info['width'], info['height']) < 800:
                     continue
-                path = OUT / (key + '.jpg')
+                path = folder / (key + '.jpg')
                 if path.exists():
                     data = path.read_bytes()
                 else:
@@ -75,7 +79,7 @@ def main():
                 if hashlib.sha1(data).hexdigest() != key:
                     continue
                 try:
-                    model = camera(data, device)
+                    model = camera(data, device, codes[device] if codes else None)
                 except (OSError, ValueError):
                     continue
                 if not model:

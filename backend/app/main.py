@@ -2,7 +2,7 @@
 from contextlib import closing, contextmanager
 from .access import Access, LocalAccess
 from .detector import detector
-from .research import texture
+from .research import combined, texture
 from .provenance import inspect_origin
 from .mark import visible_mark
 import logging
@@ -167,7 +167,8 @@ def history_connection():
 
 
 @app.post('/api/predict')
-def predict_image(request: Request, file: UploadFile = File(...), compare_texture: bool = False):
+def predict_image(request: Request, file: UploadFile = File(...), compare_texture: bool = False,
+                  compare_combined: bool = False):
     try:
         data = file.file.read(MAX_FILE_BYTES + 1)
         metadata = validate_image(data, file.content_type)
@@ -175,6 +176,8 @@ def predict_image(request: Request, file: UploadFile = File(...), compare_textur
         return error_response(exc.status, exc.code, exc.message)
     finally:
         file.file.close()
+    if compare_texture and compare_combined:
+        return error_response(400, "comparison_conflict", "Choose one comparison model.")
     try:
         result = detector.predict(data)
     except Exception:
@@ -182,11 +185,11 @@ def predict_image(request: Request, file: UploadFile = File(...), compare_textur
         return error_response(503, 'inference_unavailable', 'Model unavailable or inference failed.')
     result = {**result, "provenance": inspect_origin(data, metadata["format"]),
               "corner_mark": visible_mark(data)}
-    if compare_texture:
+    if compare_texture or compare_combined:
         try:
-            result = {**result, "research": texture.predict(data)}
+            result = {**result, "research": (combined if compare_combined else texture).predict(data)}
         except Exception:
-            logging.exception("Texture comparison failed")
+            logging.exception("Research comparison failed")
             return error_response(503, "research_unavailable", "Research model unavailable.")
     entry = {'id':str(uuid.uuid4()), 'created_at':datetime.now(timezone.utc).isoformat(), 'image':metadata, 'detection':result}
     try:

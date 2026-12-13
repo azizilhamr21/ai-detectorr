@@ -71,7 +71,7 @@ Untuk mengulang pengukuran Windows dengan checkpoint terverifikasi dan data lati
 
 ## Fase 9.6 - Perbandingan opsional
 
-Untuk riset pribadi nonkomersial, centang **Bandingkan dengan model tekstur 224 px** sebelum analisis. Mulai ulang backend jika masih memakai versi lama dan ulangi build bila memakai /app/. POST /api/predict?compare_texture=true menambahkan detection.research berisi model dan label pada hasil serta riwayat. Skor tetap milik CNN. Tanpa opsi ini respons lama tetap sama. Model pembanding salah menandai 14 dari 23 referensi eksternal sebagai AI. Jangan gunakan sebagai bukti. Lihat [evaluasi dan batas penggunaan](docs/phase96.md).
+Untuk riset pribadi nonkomersial, pilih **Tekstur 224 px · versi lama** pada menu **Pembanding visual** sebelum analisis. Mulai ulang backend jika masih memakai versi lama dan ulangi build bila memakai /app/. POST /api/predict?compare_texture=true menambahkan detection.research berisi model dan label pada hasil serta riwayat. Skor tetap milik CNN. Tanpa opsi ini respons lama tetap sama. Model pembanding salah menandai 14 dari 23 referensi eksternal sebagai AI. Jangan gunakan sebagai bukti. Lihat [evaluasi dan batas penggunaan](docs/phase96.md).
 
 Perbandingan dan tes browser 375 px memerlukan models/phase96_research/texture.npz serta .cache/torch/hub/checkpoints/efficientnet_b0_rwightman-7f5810bc.pth dengan hash tepercaya. Bila berkas tidak tersedia, nonaktifkan perbandingan. Mode biasa hanya membutuhkan checkpoint CNN.
 
@@ -146,3 +146,22 @@ Untuk riset lokal nonkomersial, gunakan pengaturan cache di D dan venv di atas. 
 ```
 
 Fitur baru tersimpan di .cache/phase914_v1. Manifest, klasifikator dan laporan berada di models/phase914_research dalam direktori bernama hash manifest tambahan. [Hasil fase 9.14](docs/phase914.md) belum memenuhi target untuk mengganti CNN.
+
+## Fase 9.14.1 - Pembanding gabungan di aplikasi
+
+Mulai ulang backend lokal dan muat ulang frontend. Untuk /app/ gunakan build terbaru. Pilih **Pembanding visual → Gabungan 9.14 · eksperimen**, unggah berkas asli dan klik **Analisis gambar**. Hasil dan riwayat menampilkan dua label. Riwayat lama mengikuti aturan tampilan baru tanpa analisis ulang atau perubahan pada data tersimpan.
+
+Untuk riset pribadi nonkomersial, POST /api/predict?compare_combined=true menambahkan detection.research dengan model combined914 dan label. Skor tetap milik CNN. Tanpa parameter, CNN tetap bawaan. Memilih dua pembanding sekaligus menghasilkan 400. Jika bobot tidak tersedia atau gagal diverifikasi, API mengembalikan 503. Mode gabungan dan tes browser memerlukan kedua ekstraktor fase 9.12 dan combined.npz terverifikasi dari fase 9.14 di models/phase914_research dalam direktori hash manifest kumulatif 9.13.
+
+Deklarasi C2PA dan petunjuk pola sudut tetap diprioritaskan. Tanpa keduanya, hasil CNN saja, pembanding tekstur lama, atau konflik label ditampilkan sebagai **Tidak dapat dipastikan**. Jika CNN dan gabungan sepakat, tampilan menyebut kemiripan visual. Kesepakatan tidak membuktikan asal gambar. Aturan ini tidak memakai ambang probabilitas karena skor belum dikalibrasi. Lihat [batas validasi kandidat](docs/phase914.md).
+
+## Fase 9.15 - Validasi terpisah
+
+Gunakan Node 24, venv dan cache D seperti di atas. Siapkan artefak fase 9.14.1, manifest 9.12 dan 9.13, cache fitur 9.12 serta 9.14 dan metadata lokal OpenFake serta Commons sebelumnya. Perintah pertama memerlukan jaringan dan hanya untuk penyiapan awal. Lewati jika datasets/raw/phase915 sudah tersedia. Ketersediaan dan urutan sumber daring dapat berubah.
+
+```powershell
+.\backend\venv\Scripts\python.exe -m scripts.fetch915
+.\backend\venv\Scripts\python.exe -m scripts.evaluate915
+```
+
+Laporan per gambar disimpan di .cache/phase915. [Hasil dan batas fase 9.15](docs/phase915.md) mencakup 55 sumber dan dua simulasi JPEG. Tidak ada perubahan model atau aturan website.
