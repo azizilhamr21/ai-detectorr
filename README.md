@@ -83,3 +83,44 @@ Gunakan backend/requirements.txt terbaru termasuk c2pa-python. Mulai ulang Uvico
 ## Fase 9.8 - Interpretasi hasil
 
 Panel dan riwayat menggunakan kesimpulan yang sama. Urutan tampilan mengutamakan deklarasi C2PA, petunjuk pola sudut, konflik model, lalu kemiripan visual. Skor 0 sampai 1 di Rincian model visual berasal dari CNN saja. Jangan membacanya sebagai peluang keaslian. Nilai API dan data SQLite tidak berubah. Untuk tes aturan tampilan dengan Node 24 jalankan `node --test frontend/conclusion.test.mjs` dari root.
+
+## Fase 9.9 - Validasi awal foto
+
+Dari root dengan cache di atas, jalankan sekali `.\scripts\fetch99.ps1` untuk mengambil salinan penampil [OpenFake](https://huggingface.co/datasets/ComplexDataLab/OpenFake) khusus riset lokal dari core/validation. Skrip membatasi 20 percobaan masing-masing 2 MiB, maksimal delapan per kelas. Urutan layanan dapat berubah. Simpan folder lokal datasets/raw/phase99 untuk mengulang pada sampel yang sama. Jalankan `.\backend\venv\Scripts\python.exe -m scripts.evaluate99` tanpa jaringan. Dua kolom terakhir menunjukkan pilihan AI oleh CNN (1 berarti AI) pada salinan penampil dan JPEG kualitas 80. Lihat PROJECT_STATUS.md untuk keterbatasan hash dan sampel.
+
+Untuk perluasan jalankan `.\scripts\fetch99.ps1 -Extend` setelah pengambilan awal. Opsi ini memilih sampai 16 gambar per kelas dari baris 100–199 dengan maksimal 36 percobaan. Jalankan `.\backend\venv\Scripts\python.exe -m scripts.evaluate99 --compare` dengan bobot riset fase 9.6 untuk [perbandingan kumulatif](docs/phase99.md). Baris per gambar diikuti rekap per sumber dan total. Hanya untuk riset nonkomersial.
+
+## Fase 9.10 - Kandidat foto untuk riset lokal
+
+Gunakan cache D, venv proyek, 48 sampel validasi fase 9.9 dan bobot EfficientNet-B0 terverifikasi fase 9.6. Dua perintah pertama memerlukan jaringan dan hanya untuk penyiapan data latih. Unduhan mencakup maksimal 2.600 baris awal OpenFake core/train dengan batas 2 MiB per gambar. Opsi --recover mencoba halaman kosong dalam kelompok 25 baris. Untuk mengulang pelatihan pada data yang sama gunakan hanya perintah terakhir tanpa mengubah folder data.
+
+```powershell
+.\backend\venv\Scripts\python.exe -m scripts.fetch910
+.\backend\venv\Scripts\python.exe -m scripts.fetch910 --recover
+.\backend\venv\Scripts\python.exe -m scripts.train910
+```
+
+Simpan datasets/raw/phase910 dan datasets/raw/phase99 secara lokal. Urutan data layanan dapat berubah. Bobot kepala klasifikasi, manifest dan laporan berada di models/phase910_research dalam subfolder berdasarkan hash manifest. Aplikasi tidak memuat kandidat ini.
+
+## Fase 9.11 - Validasi ponsel
+
+Gunakan pengaturan cache di atas, kandidat lokal fase 9.10 dan data OpenFake yang sesuai manifest. Perintah pertama mengambil 60 JPEG [HDR+ Google](https://www.hdrplusdata.org/dataset.html) ke datasets/raw/phase911, maksimal 10 MiB per gambar. Jalankan hanya saat penyiapan. Perintah kedua berjalan tanpa jaringan dan memeriksa kemiripan dengan data fase 9.10 sebelum membandingkan ambang. Dalam setiap pasangan hasil, angka pertama untuk JPEG HDR+ atau salinan OpenFake dan angka kedua untuk kompresi ulang JPEG kualitas 80.
+
+```powershell
+.\backend\venv\Scripts\python.exe -m scripts.fetch911
+.\backend\venv\Scripts\python.exe -m scripts.evaluate911
+```
+
+## Fase 9.12 - Perbandingan arsitektur foto
+
+Untuk riset lokal nonkomersial, siapkan cache D, bobot EfficientNet-B0 dan ConvNeXt-Tiny fase 8.5 serta data dan model fase 9.9 sampai 9.11. Kedua perintah pertama memerlukan jaringan dan hanya digunakan untuk penyiapan awal. Sediakan ruang kosong minimal 24 GiB agar cukup bila setiap gambar OpenFake mencapai batas ukuran. Gunakan data lokal yang sama untuk reproduksi karena urutan layanan dapat berubah.
+
+```powershell
+.\backend\venv\Scripts\python.exe -m scripts.fetch912
+.\backend\venv\Scripts\python.exe -m scripts.phones912
+.\backend\venv\Scripts\python.exe -m scripts.features912
+.\backend\venv\Scripts\python.exe -m scripts.features912 --jpeg
+.\backend\venv\Scripts\python.exe -m scripts.train912
+```
+
+OpenFake core/train dimulai pada offset 2600, maksimal 10.500 baris tambahan dan 2 MiB per gambar. Foto Commons disimpan bersama sumber, atribusi dan lisensi di datasets/raw/phones912. Foto ponsel tidak digunakan untuk melatih model. Cache fitur berada di .cache/phase912_v1. Opsi --jpeg hanya menyiapkan versi kompresi untuk evaluasi. Kandidat beserta manifest dan laporan lokal disimpan terpisah di models/phase912_research. Lihat [metode dan hasil](docs/phase912.md).

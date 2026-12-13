@@ -55,3 +55,37 @@ React 19, Vite 7, TypeScript, Tailwind CSS 4 dan Lucide menggunakan palet Midnig
 Pada evaluasi deskriptif ulang 47 gambar eksternal fase 8 dan 8.5 (scripts.texture_probe.legacy, Detector.predict, scores.REAL >= 0,90), 22 mendapat skor foto asli tinggi termasuk 10 gambar AI. Tidak ada penyetelan dengan data uji. UI memisahkan kesimpulan dari rincian skor mentah. Persentase keaslian belum tervalidasi. Pelatihan ulang dan perluasan data belum dilakukan. Dua tes aturan Node mencakup empat kombinasi riwayat, 79 tes Python, pip check, pemeriksaan tipe, build dan Chrome 1280 serta 375 px lulus.
 
 Ringkasan hasil dan riwayat memakai aturan yang sama. Skor mentah tersedia di Rincian model visual. Dua tes ringkasan, 79 tes Python, pip check, lint TypeScript, build dan Chrome 1280 serta 375 px lulus setelah perubahan tampilan. Uji Chrome mencakup PNG dengan deklarasi AI dan JPEG hasil konversi pada layar 375 px. Model tetap sama.
+
+## Fase 9.9 - Validasi foto
+
+Video ditunda. Dari 23 referensi berlabel real yang hash-nya diperiksa oleh scripts.texture_probe.legacy, 14 memiliki sisi terpendek minimal 480 px. visible_mark tidak menemukan pola sudut pada 14 foto tersebut. Sembilan foto terlalu kecil dan dikeluarkan dari hitungan. Hasil ini hanya mengukur pemeriksaan pola sudut pada data lama. Validasi independen dengan foto ponsel dan gambar AI modern masih terbuka.
+
+Audit sumber fase 9.9 menemukan 120.000 berkas CIFAKE, 23 berkas fase 8, 24 fase 8.5, 11 partisi fase 8.6 dan 8 berkas fase 9.7 di datasets/raw. Jumlah berkas tidak menunjukkan jumlah gambar unik. Folder real dan ai_generated di akar data mentah masih kosong.
+
+Kandidat untuk evaluasi lokal
+- [DOCCI](https://google.github.io/docci/) untuk referensi foto berlisensi CC BY 4.0. Catat atribusi dan perubahan. Jangan menyimpulkan jenis perangkat tanpa bukti.
+- [OpenFake](https://huggingface.co/datasets/ComplexDataLab/OpenFake) untuk riset deteksi gambar sintetis modern. Periksa ketentuan tiap sumber sebelum impor. Pilih baris dengan generator tercatat dan hindari label berbasis komunitas. Sebagian referensi uji berasal dari DOCCI sehingga kedua koleksi berpotensi tumpang tindih.
+
+OpenFake menyediakan bagian validasi khusus sehingga bagian latih tidak diperlukan untuk audit ini. Simpan bagian uji resmi untuk evaluasi akhir. Kelompokkan menurut sumber, periksa hash piksel dan kemiripan sebelum pembagian. Semua versi kompresi dan tangkapan layar mengikuti kelompok gambar asal.
+
+### Uji awal OpenFake core/validation
+
+Dari 100 baris pertama dipilih delapan salinan penampil yang dapat diunduh per kelas sesuai urutan dan batas ukuran. Pilihan ini bias terhadap berkas kecil. Semua hash berkas berbeda dari image_sha256 sumber. Tidak ada duplikat ID, hash sumber, piksel RGB atau pasangan dHash berjarak maksimal lima bit di dalam sampel. Irisan dengan data lama belum diperiksa.
+
+CNN benar 9/16 (56,25%). Positif palsu 0/8 pada enam LAION dan dua Pexels menurut label penyedia. Recall AI 1/8 (12,5%). SD-3.5 terdeteksi 1/2. Midjourney-6, FLUX.2-klein-4b, flux-mvc5000, animagine-xl-4.0, playground-v2.5-1024px-aesthetic dan wan-video-2.2 masing-masing 0/1. Semua masukan berupa gambar statis. Semua label prediksi tetap setelah kompresi JPEG 80. Kedua versi dihitung berpasangan. Ini belum mengukur kemampuan umum per generator atau asal kamera. Tidak ada pelatihan, perubahan ambang atau akses partisi uji akhir.
+
+### Perluasan validasi OpenFake
+
+[Hasil kumulatif 48 gambar](docs/phase99.md) mencakup 16 gambar awal. CNN benar 24/48 dan tekstur 25/48 pada salinan penampil. Tekstur salah menandai 14/24 referensi sehingga tetap opsional. Belum ada validasi kamera ponsel terkonfirmasi atau pelatihan baru. Sebanyak 79 tes Python, dua tes Node, pip check, lint, build dan Chrome 1280 serta 375 px lulus.
+
+## Fase 9.10 - 13 Desember 2026
+
+[Kandidat foto](docs/phase910.md) dilatih dari 2.207 gambar OpenFake dengan ekstraksi fitur CUDA pada GTX 1650 Ti. Validasi 34/48 benar, recall AI 17/24 dan positif palsu 7/24. Setelah JPEG 80, 33/48 benar. Target belum terpenuhi. CNN tetap bawaan. Manifest dan hash kepala klasifikasi terverifikasi. Sebanyak 82 tes Python, dua tes Node, pip check, lint, build serta Chrome 1280 dan 375 px lulus. Tidak ada evaluasi akhir, perubahan API atau SQLite pengguna.
+
+## Fase 9.11 - 13 Desember 2026
+
+[Validasi ponsel](docs/phase911.md) menggunakan 60 JPEG HDR+ Google. Satu gambar tersaring, 30 untuk pengembangan dan 29 untuk validasi. Ambang eksperimen menurunkan positif palsu ponsel dari 9/29 ke 2/29 tetapi deteksi AI OpenFake turun dari 17/24 ke 11/24. Aplikasi tetap menggunakan CNN, tanpa perubahan bobot, ambang, API atau SQLite pengguna. Sebanyak 85 tes Python, dua tes Node, pip check, lint, build dan Chrome 1280 serta 375 px lulus.
+
+## Fase 9.12 - 13 Desember 2026
+
+[Perbandingan tiga kandidat](docs/phase912.md) memakai 10.361 gambar latih dan dua ekstraktor beku pada GTX 1650 Ti. Gabungan benar 41/48 pada regresi OpenFake, mendeteksi 22/24 gambar AI tetapi salah menandai 5/24 referensi OpenFake dan 6/29 foto ponsel modern. CNN tetap bawaan. Manifest serta hash bobot kandidat terverifikasi. Sebanyak 88 tes Python, dua tes Node, pip check, lint, build, Chrome 1280 dan 375 px lulus. Tidak ada perubahan API atau database pengguna.
