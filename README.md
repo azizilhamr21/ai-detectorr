@@ -124,3 +124,15 @@ Untuk riset lokal nonkomersial, siapkan cache D, bobot EfficientNet-B0 dan ConvN
 ```
 
 OpenFake core/train dimulai pada offset 2600, maksimal 10.500 baris tambahan dan 2 MiB per gambar. Foto Commons disimpan bersama sumber, atribusi dan lisensi di datasets/raw/phones912. Foto ponsel tidak digunakan untuk melatih model. Cache fitur berada di .cache/phase912_v1. Opsi --jpeg hanya menyiapkan versi kompresi untuk evaluasi. Kandidat beserta manifest dan laporan lokal disimpan terpisah di models/phase912_research. Lihat [metode dan hasil](docs/phase912.md).
+
+## Fase 9.13 - Sampel foto latih
+
+Gunakan cache dan venv seperti di atas. Dua perintah pertama mengambil foto dari Wikimedia Commons dengan batas 12 MiB per perangkat dan 60 MiB foto per pemanggilan, di luar metadata. Lewati keduanya untuk memakai salinan lokal. Opsi --phones menambah lima model ponsel dari Samsung, Xiaomi, Huawei dan OnePlus.
+
+```powershell
+.\backend\venv\Scripts\python.exe -m scripts.fetch913
+.\backend\venv\Scripts\python.exe -m scripts.fetch913 --phones
+.\backend\venv\Scripts\python.exe -m scripts.prepare913
+```
+
+Langkah terakhir membutuhkan manifest, metadata ponsel dan cache fitur asli fase 9.12. Hasilnya berupa manifest tambahan khusus latih di datasets/raw/phase913/manifests. Gunakan hash dalam [laporan fase 9.13](docs/phase913.md) untuk mengenali versi yang dilaporkan. Urutan dan isi Commons dapat berubah.
