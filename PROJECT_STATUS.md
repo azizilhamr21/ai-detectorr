@@ -129,3 +129,11 @@ Manifest latih lokal datasets/processed/phase917/2e62ab4a7e89f4f998ac16331b6b6cb
 Tambahan terdiri dari 2.500 AI (71 label model OpenFake) dan 2.500 referensi (1.787 LAION, 679 Pexels, 34 Commons). Model EXIF sesuai pada Pixel 5, Pixel 7 Pro dan OnePlus 7 Pro masing-masing 8, Galaxy A53 5G 6, iPhone 12 dan 14 Pro masing-masing 2. Label penyedia dan EXIF bukan jaminan asal. Gambar palet transparan memicu peringatan Pillow saat konversi RGB. Gunakan hanya untuk riset lokal nonkomersial.
 
 Gabungan berisi 6.857 per kelas, 13.714 SHA unik. Pemilihan bergiliran menurut sumber menyisihkan 1.707 AI lama tanpa menghapus berkas. Belum ada pelatihan atau perubahan aplikasi. Lulus 104 tes Python, tiga tes Node, lint, build, pip check dan Chrome dua ukuran.
+
+## Fase 9.18 — Augmentasi
+
+[Dua kandidat dilatih dan ditahan](docs/phase918.md). Sebanyak 13.714 sumber latih, 1.000 transformasi tambahan untuk kandidat augmentasi. Hasil pada sumber asli sama untuk kedua kandidat, 88/106 dan 44/55 benar. Pada 9.15 terdeteksi 21/23 AI dan 9/32 foto HP salah ditandai AI. Augmentasi memperbaiki satu label pada simulasi layar saja. Tidak ada promosi atau akses uji akhir. Lulus 107 tes Python, tiga tes Node, lint, build, pip check dan Chrome 1280 serta 375 px dengan SQLite sementara.
+
+## Fase 9.19 — Kamera ponsel dan CLIP
+
+[Hasil eksperimen](docs/phase919.md) mencakup 1.068 foto latih baru dan 23 JPEG iPhone 17 Pro validasi. Kedua CLIP salah menandai empat iPhone yang sama. Pada 9.15 penambahan foto ponsel menurunkan positif palsu 6 menjadi 3 dari 32, recall tetap 20/23. Kandidat ditahan. Model website dan database pengguna tetap. Lulus 109 tes Python, tiga tes Node, lint TypeScript, build, pip check dan Chrome 1280 serta 375 px dengan SQLite sementara.

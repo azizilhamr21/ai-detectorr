@@ -189,3 +189,20 @@ Gunakan venv dan cache D di atas. Siapkan manifest dan sumber 9.17, cache 9.12 d
 ```
 
 Fitur tersimpan di .cache/phase918_v1 dan hasil di models/phase918_research. Control memakai sumber asli. Augmented menambahkan JPEG kualitas 70 dengan sisi maksimum 1.280 piksel dan simulasi skala dalam area 720 × 1.280. Skrip memakai 250 sumber per kelas per transformasi dari tambahan 9.17, dipilih menurut urutan SHA. Satu sumber berbobot total satu. Keduanya menggunakan StandardScaler dan regresi logistik alpha 100 dengan ambang margin nol. Hanya kepala linear yang dilatih. Lihat [hasil dan batas](docs/phase918.md).
+
+## Fase 9.19 — Kamera ponsel dan CLIP
+
+Gunakan cache D, venv dan CUDA. Siapkan sumber dan manifest 9.17, indeks sebelumnya, fase 9.15 beserta laporan, model 9.14, 9.16 dan 9.18, serta cache 9.18. Gunakan checkpoint [ViT-B/32 resmi](https://github.com/openai/CLIP/blob/main/clip/clip.py) di .cache/torch/hub/checkpoints/ViT-B-32.pt. Skrip memeriksa SHA-256 sebelum memuat TorchScript. Untuk riset lokal nonkomersial. Simpan atribusi dan lisensi beserta foto.
+
+Tiga perintah pertama memakai jaringan dan hanya diperlukan saat menyiapkan sumber baru. Gunakan salinan lokal bila tersedia. Ketersediaan dan urutan foto Commons dapat berubah. Jangan gabungkan beberapa manifest dari percobaan berbeda.
+
+```powershell
+.\backend\venv\Scripts\python.exe -u -m scripts.commons919
+.\backend\venv\Scripts\python.exe -u -m scripts.fetch919
+.\backend\venv\Scripts\python.exe -u -m scripts.hdr919
+.\backend\venv\Scripts\python.exe -u -m scripts.clip919
+.\backend\venv\Scripts\python.exe -u -m scripts.clip919 --phones
+.\backend\venv\Scripts\python.exe -u -m scripts.prepare919
+```
+
+Selanjutnya jalankan `.\backend\venv\Scripts\python.exe -u -m scripts.train919 HASH` dengan mengganti HASH memakai 64 karakter pada baris terakhir prepare919. Laporan tersimpan di models/phase919_research/HASH/report.json. Baca [laporan 9.19](docs/phase919.md) untuk komposisi dan batas pengukuran.
