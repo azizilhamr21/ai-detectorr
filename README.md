@@ -206,3 +206,7 @@ Tiga perintah pertama memakai jaringan dan hanya diperlukan saat menyiapkan sumb
 ```
 
 Selanjutnya jalankan `.\backend\venv\Scripts\python.exe -u -m scripts.train919 HASH` dengan mengganti HASH memakai 64 karakter pada baris terakhir prepare919. Laporan tersimpan di models/phase919_research/HASH/report.json. Baca [laporan 9.19](docs/phase919.md) untuk komposisi dan batas pengukuran.
+
+## Fase 9.20 — Gabungan model visual
+
+Gunakan venv dan cache D seperti di atas. Siapkan manifest 9.12–9.14, tambahan 9.17, data dan laporan 9.15, manifest dan laporan 9.19, combined.npz 9.16, clip_phone.npz 9.19 serta cache fitur phase918_v1/source, phase919_clip dan phase919_comparison. Tanpa cache pembanding iPhone diperlukan GPU CUDA dan bobot ekstraktor 9.12 terverifikasi. Dari root jalankan `.\backend\venv\Scripts\python.exe -u -m scripts.train920`. Hasil lokal ada di models/phase920_research. stack.npz menyimpan penggabung terlatih dengan urutan masukan margin 9.16 lalu CLIP ponsel 9.19. Rata-rata margin tidak memerlukan bobot tambahan. Lihat [hasil dan batas riset](docs/phase920.md).

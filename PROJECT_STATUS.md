@@ -137,3 +137,7 @@ Gabungan berisi 6.857 per kelas, 13.714 SHA unik. Pemilihan bergiliran menurut s
 ## Fase 9.19 — Kamera ponsel dan CLIP
 
 [Hasil eksperimen](docs/phase919.md) mencakup 1.068 foto latih baru dan 23 JPEG iPhone 17 Pro validasi. Kedua CLIP salah menandai empat iPhone yang sama. Pada 9.15 penambahan foto ponsel menurunkan positif palsu 6 menjadi 3 dari 32, recall tetap 20/23. Kandidat ditahan. Model website dan database pengguna tetap. Lulus 109 tes Python, tiga tes Node, lint TypeScript, build, pip check dan Chrome 1280 serta 375 px dengan SQLite sementara.
+
+## Fase 9.20 — Gabungan model visual
+
+[Perbandingan dua gabungan](docs/phase920.md) memakai data lokal. Rata-rata margin 9.16 dan CLIP ponsel benar 51/55, penggabung terlatih benar 50/55 pada 9.15. Keduanya mendeteksi 22/23 AI dan salah menandai 4/23 iPhone 17 Pro. Kandidat ditahan. Tidak ada perubahan website, SQLite pengguna atau akses uji akhir. Lulus 111 tes Python, tiga tes Node, lint, build, pip check dan Chrome 1280 serta 375 px.
