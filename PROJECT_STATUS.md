@@ -109,3 +109,23 @@ Sebanyak 98 tes Python, tiga tes Node, lint TypeScript, build, pip check dan Chr
 ## Fase 9.15 - 13 Desember 2026
 
 [Validasi 55 sumber baru](docs/phase915.md) menemukan 8/32 positif palsu ponsel pada Gabungan 9.14 dan 21/23 AI terdeteksi. Website dengan pembanding gabungan menampilkan 15/32 foto dan 17/23 gambar AI sebagai tidak pasti. Simulasi JPEG 1.280 mengubah satu label. Belum ada pengujian berkas WhatsApp pengguna atau generator yang belum dikenal. Tidak ada perubahan bobot, API, SQLite pengguna atau evaluasi akhir. Sebanyak 101 tes Python, tiga tes Node, lint, build, pip check dan Chrome 1280 serta 375 px lulus.
+
+## Audit lokal 14 Desember 2026
+
+Pada development 96c5b76, 101 tes Python, tiga tes Node, lint TypeScript, build, pip check dan Chrome 1280 serta 375 px lulus. SHA-256 CNN dan laporan 9.15 cocok dengan referensi proyek. Tidak ada evaluasi ulang uji akhir. Pemeriksaan terpisah mereproduksi HTTP 403 pada GET /app/ dengan TestClient bawaan scripts/audit_local.py. Skrip lengkap tidak dijalankan. Loader CNN mencatat hash setelah pemuatan tanpa membandingkannya dengan referensi.
+
+## Fase 9.16 — 14 Desember 2026
+
+Latih ulang klasifikator gabungan pada 10.421 contoh lama dengan fitur beku. Bobot kelas referensi 1,6 kali setelah penyeimbangan, dengan pengali tambahan 4 untuk 60 foto fase 9.13. Bobot dinormalisasi, alpha 100 dan ambang nol tetap. Untuk reproduksi gunakan lingkungan README dan cache 9.14 lalu jalankan python -m scripts.train916 melalui venv.
+
+Pada validasi lama 106 sumber, salah AI OpenFake turun 3 menjadi 2 dari 24, ponsel modern 5 menjadi 4 dari 29 dan HDR+ 2 menjadi 0 dari 29. AI terdeteksi turun 22 menjadi 20 dari 24. Total benar 94 menjadi 96 dari 106. JPEG kualitas 80 dari sumber yang sama juga menghasilkan 96 benar, 6 positif palsu dan 20 AI terdeteksi. Hasil kandidat saja, tanpa uji akhir atau perubahan aplikasi. Bobot dan report.json lokal di models/phase916_research, SHA-256 combined.npz 48707e5ec6c950fe72fd21b374adc35ec1b6d848f8d9e187e1f7ce30e6b50f35.
+
+Lulus 102 tes Python, tiga tes Node, lint, build, pip check dan Chrome 1280 serta 375 px untuk aplikasi aktif.
+
+## Fase 9.17 — 14 Desember 2026
+
+Manifest latih lokal datasets/processed/phase917/2e62ab4a7e89f4f998ac16331b6b6cbf1b96222f467b8e68399ecc6e5b1ba7f3.json terverifikasi sesuai SHA-256. Dari 5.214 catatan, 94 tersisih karena kunci sumber, hash atau kemiripan dHash (jarak maksimal 5), 120 sisanya cadangan. Pembanding berasal dari indeks 9.12–9.14 yang dicocokkan ulang serta sampel validasi 9.15. Tidak ada akses uji akhir. Kemiripan visual tidak menjamin seluruh irisan sumber terdeteksi.
+
+Tambahan terdiri dari 2.500 AI (71 label model OpenFake) dan 2.500 referensi (1.787 LAION, 679 Pexels, 34 Commons). Model EXIF sesuai pada Pixel 5, Pixel 7 Pro dan OnePlus 7 Pro masing-masing 8, Galaxy A53 5G 6, iPhone 12 dan 14 Pro masing-masing 2. Label penyedia dan EXIF bukan jaminan asal. Gambar palet transparan memicu peringatan Pillow saat konversi RGB. Gunakan hanya untuk riset lokal nonkomersial.
+
+Gabungan berisi 6.857 per kelas, 13.714 SHA unik. Pemilihan bergiliran menurut sumber menyisihkan 1.707 AI lama tanpa menghapus berkas. Belum ada pelatihan atau perubahan aplikasi. Lulus 104 tes Python, tiga tes Node, lint, build, pip check dan Chrome dua ukuran.

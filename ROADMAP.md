@@ -27,6 +27,12 @@ Fokus saat ini adalah validasi deteksi foto. Pengembangan video ditunda.
 |9.14|Pelatihan dengan tambahan foto|[Eksperimen selesai](docs/phase914.md), kandidat ditahan|Gabungan benar 43/48, deteksi AI 22/24, positif palsu ponsel 5/29|Validasi perangkat dan generator independen serta kurangi positif palsu|Tinggi|Akurasi dan recall AI minimal 90%, positif palsu maksimal 5%|
 |9.14.1|Integrasi opsional|[Selesai lokal](README.md#fase-9141---pembanding-gabungan-di-aplikasi)|Gabungan 9.14, dua label, hasil tidak pasti dan riwayat|Uji lima JPEG asli saat tersedia dan ukur aturan tampilan pada data independen|Tinggi|Hasil kandidat cocok pada regresi OpenFake dan tes Chrome dua ukuran lulus|
 |9.15|Validasi foto dan konflik model|[Validasi awal selesai](docs/phase915.md), target belum terpenuhi|32 foto ponsel, 23 AI, dua simulasi JPEG, 32/55 hasil tidak pasti pada sumber|Uji pasangan WhatsApp nyata dan generator baru. Evaluasi ambang pada data pengembangan terpisah|Tinggi|Akurasi dan recall AI minimal 90%, positif palsu maksimal 5%, laporkan cakupan kesimpulan|
+|9.16|Pembobotan foto asli|Kandidat ditahan|6/82 positif palsu dan 20/24 AI terdeteksi pada validasi lama|Perluas data latih dan validasi independen per perangkat dan generator|Tinggi|Positif palsu maksimal 5% dan recall minimal 90%|
+|9.17|Penyeimbangan data latih|Selesai lokal|5.000 tambahan, gabungan 6.857 per kelas, 34 foto ponsel ber-EXIF baru|Uji dampak pada validasi terpisah per perangkat dan generator|Tinggi|Hash unik dan kelas seimbang tanpa sampel validasi yang teridentifikasi|
 |10|Video|Ditunda|Belum ada|Validasi kontainer, batas durasi, ekstraksi frame terisolasi, model temporal dan agregasi|Ditunda|Uji video rusak, pembersihan sementara dan metrik per video pada data berlabel|
 |11|Penjelasan model|Opsional|Skor per kelas|Uji Grad-CAM pada resolusi rendah|Rendah|Tampilkan hanya jika stabil dan lolos uji pengacakan bobot|
 |12|QA dan rilis|Terbuka|Tes lokal|Uji browser, regresi, dependensi, HTTPS, pemantauan dan pemulihan|Tinggi sebelum publikasi|Lulus di staging, uji rollback dan tinjauan keamanan selesai|
+
+### Tindak lanjut audit lokal 14 Desember 2026
+
+Untuk QA fase 12, perbarui scripts/audit_local.py agar memakai host loopback, akun sementara, SQLite sementara dan sampel latih untuk pemeriksaan API. Tambahkan verifikasi SHA-256 CNN sebelum pemuatan dan tes penolakan bobot yang tidak cocok.

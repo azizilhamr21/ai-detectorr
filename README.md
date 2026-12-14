@@ -165,3 +165,27 @@ Gunakan Node 24, venv dan cache D seperti di atas. Siapkan artefak fase 9.14.1, 
 ```
 
 Laporan per gambar disimpan di .cache/phase915. [Hasil dan batas fase 9.15](docs/phase915.md) mencakup 55 sumber dan dua simulasi JPEG. Tidak ada perubahan model atau aturan website.
+
+## Fase 9.17 — Data latih seimbang
+
+Gunakan venv dan cache D sesuai bagian pengujian. Siapkan manifest 9.12 dan 9.13, metadata beserta gambar validasi 9.15, serta indeks lokal .cache/phase915/prior.json atau semua artefak untuk menghitung ulang indeks dengan scripts.evaluate915.prior. Dua perintah pertama mengakses jaringan. Lewati bila sumber lokal sudah lengkap. Gunakan untuk riset lokal nonkomersial sesuai [ketentuan OpenFake](https://huggingface.co/datasets/ComplexDataLab/OpenFake) dan lisensi tiap foto Commons.
+
+```powershell
+.\backend\venv\Scripts\python.exe -m scripts.phones917
+.\backend\venv\Scripts\python.exe -m scripts.fetch917
+.\backend\venv\Scripts\python.exe -m scripts.prepare917
+```
+
+Berkas mentah di datasets/raw/phase917 mencakup cadangan. Pakai hanya manifest di datasets/processed/phase917 untuk eksperimen. additions berisi data tambahan dengan jalur relatif ke direktori mentah, sumber, label (0 referensi, 1 AI) dan metadata. train memuat daftar gabungan, dengan part old, new dan extra mengikuti manifest fase 9.14 dan part phase917 merujuk ke additions melalui sha. Gunakan satu daftar per eksperimen agar data tambahan tidak terhitung dua kali. Jangan gunakan baris ini untuk evaluasi akhir. Isi unduhan dan urutan sumber daring bisa berubah.
+
+## Fase 9.18 — Perbandingan augmentasi
+
+Gunakan venv dan cache D di atas. Siapkan manifest dan sumber 9.17, cache 9.12 dan 9.14, bobot ekstraktor terverifikasi, model gabungan 9.14 dan 9.16, serta data dan laporan lokal fase 9.15. Perintah berikut hanya menggunakan data lokal.
+
+```powershell
+.\backend\venv\Scripts\python.exe -m scripts.pack918
+.\backend\venv\Scripts\python.exe -u -m scripts.features918
+.\backend\venv\Scripts\python.exe -u -m scripts.train918
+```
+
+Fitur tersimpan di .cache/phase918_v1 dan hasil di models/phase918_research. Control memakai sumber asli. Augmented menambahkan JPEG kualitas 70 dengan sisi maksimum 1.280 piksel dan simulasi skala dalam area 720 × 1.280. Skrip memakai 250 sumber per kelas per transformasi dari tambahan 9.17, dipilih menurut urutan SHA. Satu sumber berbobot total satu. Keduanya menggunakan StandardScaler dan regresi logistik alpha 100 dengan ambang margin nol. Hanya kepala linear yang dilatih. Lihat [hasil dan batas](docs/phase918.md).
